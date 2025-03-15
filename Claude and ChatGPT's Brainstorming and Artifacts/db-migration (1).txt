@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""
+Database Migration Utility for ChatGPT Data Processor
+
+This module provides database migration capabilities to safely evolve
+the database schema over time.
+"""
+
+import os
+import sqlite3
+import logging
+import json
+import datetime
+from typing import List, Dict, Any, Optional, Tuple, Callable
+
+# Try to import from utilities
+try:
+    from database_utils import get_db_connection, execute_query, backup_database
+    from logging_utils import get_logger
+    logger = get_logger("db_migrations")
+except ImportError:
+    # Fallback to standard configuration
+    logger = logging.getLogger("db_migrations")
+    logger.setLevel(logging.INFO)
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+    
+    # Fallback database functions
+    def get_db_connection(db_path: str) -> sqlite3.Connection:
+        """Get database connection."""
+        conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
+        return conn
+    
+    def execute_query(db_path: str, query: str, parameters: tuple = ()):
+        """Execute a database query."""
+        conn = get_db_connection(db_path)
+        try:
+            result = conn.execute(query, parameters).fetchall()
+            conn.commit()
+            return result
+        except Exception as e:
+            logger.error(f"Error executing query: {e}")
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+    
+    def backup_database(source_db_path: str, backup_path: str) -> bool:
+        """Create a backup of the database."""
+        try:
+            # Ensure backup directory exists
+            backup_dir = os.path.dirname(backup_path)
+            if backup_dir and not os.path.exists(backup_dir):
+                os.makedirs(backup_dir)
+                
+            # Connect to source database
+            source_conn = sqlite3.connect(source_db_path)
+            
+            # Connect to backup database
+            backup_conn = sqlite3.connect(backup_path)
+            
+            # Copy data to backup
+            source_conn.backup(backup_conn)
+            
+            # Close connections
+            source_conn.close()
+            backup_conn.close()
+            
+            return True
+        except Exception as e:
+            logger.error(f"Backup failed: {e}")
+            return False
+
+class Migration:
+    """Represents a single database migration."""
+    
+    def __init__(
+        self,
+        version: str,
+        description: str,
+        up_sql: List[str] = None,
+        down_sql: List[str] = None,
+        up_func: Callable[[sqlite3.Connection], bool] = None,
+        down_func: Callable[[sqlite3.Connection], bool] = None
+    ):
+        """
+        Initialize a migration.
+        
+        Args:
+            version: Migration version (e.g., "1.0.1")
+            description: Migration description
+            up_sql: List of SQL statements for upgrading
+            down_sql: List of SQL statements for downgrading
+            up_func: Function for complex upgrading logic
+            down_func: Function for complex downgrading logic
+        """
+        self.version = version
+        self.description = description
+        self.up_sql = up_sql or []
+        self.down_sql = down_sql or []
+        self.up_func = up_func
+        self.down_func = down_func
+    
+    def upgrade(self, conn: sqlite3.Connection) -> bool:
+        """
+        Execute upgrade migration.
+        
+        Args:
+            conn: Database connection
+            
