@@ -1,0 +1,3340 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+The content has been processed where content has been compressed (code blocks are separated by ⋮---- delimiter).
+
+================================================================
+File Summary
+================================================================
+
+Purpose:
+--------
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+
+File Format:
+------------
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Multiple file entries, each consisting of:
+  a. A separator line (================)
+  b. The file path (File: path/to/file)
+  c. Another separator line
+  d. The full contents of the file
+  e. A blank line
+
+Usage Guidelines:
+-----------------
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+
+Notes:
+------
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Content has been compressed - code blocks are separated by ⋮---- delimiter
+
+Additional Info:
+----------------
+
+================================================================
+Directory Structure
+================================================================
+core/
+  database_schema.py
+  json_parser.py
+  metadata_extractor.py
+  nlp_pipeline.py
+explorer_html/
+  index.html
+templates/
+  index.html
+.gitignore
+chatgpt_dashboard.py
+chatgpt_data_analyzer.py
+chatgpt_full_text_indexer.py
+chatgpt_processor.py
+chatgpt_summarizer.py
+DEVELOPER_HANDOVER.md
+import os.py
+README_dashboard.md
+README.md
+requirements.txt
+simple_chatgpt_explorer.py
+
+================================================================
+Files
+================================================================
+
+================
+File: core/database_schema.py
+================
+#!/usr/bin/env python3
+"""
+Enhanced Database Schema for ChatGPT Data Processor
+
+This module defines an enhanced SQLite database schema for storing ChatGPT conversation data
+with additional tables and fields designed specifically for neurodivergent-focused analysis.
+
+The schema includes tables for:
+- Conversations (metadata, topics, cognitive patterns)
+- Messages (with enhanced metadata)
+- Topics and interests (tracking special interests)
+- Emotional patterns (tracking emotional states)
+- Cognitive patterns (tracking focus, complexity)
+- Executive function metrics (task tracking, planning)
+"""
+⋮----
+class DatabaseSchema
+⋮----
+"""Manages the enhanced database schema for the ChatGPT Data Processor."""
+⋮----
+def __init__(self, db_path: str, log_level=logging.INFO)
+⋮----
+"""
+        Initialize the database schema manager.
+        
+        Args:
+            db_path: Path to the SQLite database file
+            log_level: Logging level
+        """
+⋮----
+handler = logging.StreamHandler()
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+⋮----
+def init_database(self) -> bool
+⋮----
+"""
+        Initialize the database with enhanced schema.
+        
+        Returns:
+            True if successful, False otherwise
+        """
+⋮----
+conn = sqlite3.connect(self.db_path)
+cursor = conn.cursor()
+⋮----
+# Enable foreign keys
+⋮----
+# Create the base tables
+⋮----
+# Create indices for performance
+⋮----
+# Create the FTS tables for full-text search
+⋮----
+# Record schema version
+⋮----
+def upgrade_schema(self) -> bool
+⋮----
+"""
+        Upgrade existing database to the latest schema version.
+        
+        Returns:
+            True if successful, False otherwise
+        """
+⋮----
+# Get current schema version
+⋮----
+current_version = cursor.fetchone()[0]
+⋮----
+# If metadata table doesn't exist or no version found
+current_version = "0.0"
+⋮----
+# Perform upgrades based on current version
+⋮----
+# Upgrading from original schema
+⋮----
+current_version = "1.0"
+⋮----
+# Add future version upgrades here
+# if current_version == "1.0":
+#     self._upgrade_to_1_1(cursor)
+#     current_version = "1.1"
+⋮----
+# Update schema version
+⋮----
+# If metadata table doesn't exist
+⋮----
+def _create_metadata_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the metadata table."""
+⋮----
+def _create_conversations_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the enhanced conversations table."""
+⋮----
+def _create_messages_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the enhanced messages table."""
+⋮----
+def _create_topics_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the topics/interests table."""
+⋮----
+def _create_conversation_topics_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the mapping table between conversations and topics."""
+⋮----
+def _create_emotional_patterns_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the emotional patterns table."""
+⋮----
+def _create_cognitive_patterns_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the cognitive patterns table."""
+⋮----
+def _create_executive_function_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the executive function metrics table."""
+⋮----
+def _create_tasks_table(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create the tasks extraction table."""
+⋮----
+def _create_indices(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create indices for better query performance."""
+# Conversations indices
+⋮----
+# Messages indices
+⋮----
+# Topics indices
+⋮----
+# Conversation-topics indices
+⋮----
+# Patterns indices
+⋮----
+# Tasks indices
+⋮----
+def _create_fts_tables(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""Create FTS (Full-Text Search) virtual tables."""
+# Check if the SQLite version supports FTS5
+⋮----
+version = cursor.fetchone()[0]
+⋮----
+# Use FTS5 for better performance and features
+⋮----
+# Triggers to keep FTS index up to date
+⋮----
+# Messages FTS
+⋮----
+# Triggers for messages FTS
+⋮----
+# Fallback to FTS4 for older SQLite versions
+⋮----
+# Create simple indices as fallback
+⋮----
+def _upgrade_from_original(self, cursor: sqlite3.Cursor) -> None
+⋮----
+"""
+        Upgrade from the original schema to version 1.0.
+        
+        Handles migrating data from old table structures if they exist.
+        """
+# Check if old tables exist
+⋮----
+has_files_table = cursor.fetchone() is not None
+⋮----
+has_dialogue_table = cursor.fetchone() is not None
+⋮----
+# Create new schema tables
+⋮----
+# Migrate data if old tables exist
+⋮----
+def create_database(db_path: str) -> bool
+⋮----
+"""
+    Create a new enhanced database.
+    
+    Args:
+        db_path: Path where the database should be created
+        
+    Returns:
+        True if successful, False otherwise
+    """
+schema = DatabaseSchema(db_path)
+⋮----
+def main()
+⋮----
+"""Main function for demonstration and testing."""
+⋮----
+parser = argparse.ArgumentParser(description="Initialize or upgrade ChatGPT Database Schema")
+⋮----
+args = parser.parse_args()
+⋮----
+# Set up logging
+log_level = logging.DEBUG if args.verbose else logging.INFO
+⋮----
+# Create schema and initialize database
+schema = DatabaseSchema(args.db, log_level=log_level)
+
+================
+File: core/json_parser.py
+================
+#!/usr/bin/env python3
+"""
+Unified JSON Parser for ChatGPT Data Processor
+
+This module provides a robust parser for ChatGPT's complex nested JSON structure,
+with enhanced metadata extraction focused on neurodivergent-specific markers.
+
+It builds upon the parsing logic from both the main application and prototype notebooks
+to create a more comprehensive solution.
+"""
+⋮----
+class ChatGPTJSONParser
+⋮----
+"""Parser for ChatGPT conversation JSON data with enhanced metadata extraction."""
+⋮----
+def __init__(self, log_level=logging.INFO)
+⋮----
+"""Initialize the parser with configurable logging."""
+⋮----
+handler = logging.StreamHandler()
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+⋮----
+def parse_file(self, file_path: str) -> List[Dict[str, Any]]
+⋮----
+"""
+        Parse a ChatGPT JSON file and return the structured conversations.
+        
+        Args:
+            file_path: Path to the conversations.json file
+            
+        Returns:
+            A list of parsed conversation dictionaries with enhanced metadata
+        """
+⋮----
+data = json.load(f)
+⋮----
+# Process each conversation
+parsed_conversations = []
+⋮----
+parsed_conversation = self.parse_conversation(conversation)
+⋮----
+def parse_conversation(self, conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""
+        Parse a single conversation with enhanced metadata extraction.
+        
+        Args:
+            conversation: Raw conversation dictionary from JSON
+            
+        Returns:
+            Enhanced conversation dictionary with extracted metadata
+        """
+⋮----
+conv_id = conversation.get('id', 'unknown')
+⋮----
+# Extract basic metadata
+parsed = {
+⋮----
+# Enhanced metadata
+⋮----
+# Extract messages in chronological order
+messages = self._extract_messages(conversation)
+⋮----
+# Extract conversation text for full-text search
+⋮----
+def _timestamp_to_iso(self, timestamp: Optional[float]) -> Optional[str]
+⋮----
+"""Convert Unix timestamp to ISO format datetime string."""
+⋮----
+def _extract_messages(self, conversation: Dict[str, Any]) -> List[Dict[str, Any]]
+⋮----
+"""
+        Extract messages from conversation in chronological order.
+        
+        Args:
+            conversation: Raw conversation dictionary
+            
+        Returns:
+            List of message dictionaries with enhanced metadata
+        """
+messages = []
+⋮----
+# Get the mapping and current node
+mapping = conversation.get('mapping', {})
+current_node = conversation.get('current_node')
+⋮----
+# Track processed nodes to avoid infinite loops
+processed_nodes = set()
+⋮----
+# Start from current node and walk backwards through parents
+nodes_in_reverse = []
+⋮----
+node = mapping.get(current_node, {})
+⋮----
+current_node = node.get('parent')
+⋮----
+# Process nodes in chronological order
+⋮----
+message_data = node.get('message')
+⋮----
+# Process message content
+content = message_data.get('content', {})
+content_type = content.get('content_type', '')
+⋮----
+# Skip empty or non-text messages
+⋮----
+# Skip system messages unless they're user-created
+author = message_data.get('author', {})
+author_role = author.get('role', '')
+is_user_system_message = message_data.get('metadata', {}).get('is_user_system_message', False)
+⋮----
+# Extract message text
+message_text = self._get_message_content(message_data)
+⋮----
+# Build enhanced message object
+message = {
+⋮----
+def _get_message_content(self, message: Dict[str, Any]) -> str
+⋮----
+"""
+        Extract text content from a message.
+        
+        Args:
+            message: Message dictionary
+            
+        Returns:
+            Extracted text content
+        """
+⋮----
+content = message.get('content', {})
+⋮----
+# Handle different content formats
+⋮----
+# Unexpected structure - convert to string
+⋮----
+def _create_full_text(self, messages: List[Dict[str, Any]]) -> str
+⋮----
+"""
+        Create a full text representation of the conversation.
+        
+        Args:
+            messages: List of parsed messages
+            
+        Returns:
+            Full text of the conversation
+        """
+text_parts = []
+⋮----
+role = message.get('role', 'unknown')
+content = message.get('text', '')
+⋮----
+def _extract_enhanced_metadata(self, conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""
+        Extract enhanced metadata from the conversation focused on neurodivergent markers.
+        
+        Args:
+            conversation: Raw conversation dictionary
+            
+        Returns:
+            Dictionary of enhanced metadata
+        """
+# Initialize with basic metadata
+metadata = {
+⋮----
+'conversation_duration': None,  # Will be calculated if timestamps available
+⋮----
+def _extract_message_metadata(self, message: Dict[str, Any], text: str) -> Dict[str, Any]
+⋮----
+"""
+        Extract enhanced metadata from an individual message.
+        
+        Args:
+            message: Raw message dictionary
+            text: Extracted message text
+            
+        Returns:
+            Dictionary of message-level metadata
+        """
+# Count words
+words = re.findall(r'\b\w+\b', text.lower())
+word_count = len(words)
+⋮----
+# Count questions
+question_count = text.count('?')
+⋮----
+# Detect code blocks
+code_block_count = text.count('```')
+⋮----
+# Detect lists
+list_items = len(re.findall(r'^\s*[-*•]\s+', text, re.MULTILINE))
+numbered_list_items = len(re.findall(r'^\s*\d+\.\s+', text, re.MULTILINE))
+⋮----
+'code_block_count': code_block_count // 2,  # Each block has opening and closing ```
+⋮----
+def _extract_model_info(self, conversation: Dict[str, Any]) -> str
+⋮----
+"""Extract the model information from the conversation."""
+⋮----
+model_slug = conversation.get('model_slug', '')
+⋮----
+# Try to extract from other metadata
+model = ''
+⋮----
+model = 'gpt-4'
+⋮----
+model = 'gpt-3.5-turbo'
+⋮----
+def _estimate_complexity(self, text: str) -> float
+⋮----
+"""
+        Estimate cognitive complexity of text.
+        
+        A simple metric based on:
+        - Average sentence length
+        - Average word length
+        - Presence of specialized terminology
+        
+        Returns:
+            A complexity score between 0 and 5
+        """
+# Get word and sentence counts
+⋮----
+sentences = re.split(r'[.!?]+', text)
+⋮----
+# Calculate average lengths
+avg_word_length = sum(len(word) for word in words) / len(words)
+avg_sentence_length = len(words) / len(sentences)
+⋮----
+# Define specialized terminology patterns
+specialized_terms = [
+⋮----
+r'\b[a-z]+tion\b',  # Words ending in 'tion'
+r'\b[a-z]+ism\b',    # Words ending in 'ism'
+r'\b[a-z]+ology\b',  # Words ending in 'ology'
+r'\b[a-z]+tomy\b',   # Words ending in 'tomy'
+r'\bneuro[a-z]+\b',  # Words starting with 'neuro'
+r'\bmeta[a-z]+\b',   # Words starting with 'meta'
+⋮----
+# Count specialized terms
+specialized_count = 0
+⋮----
+# Calculate complexity score (0-5 scale)
+complexity = (
+⋮----
+(avg_word_length - 4) / 3 +  # Score from word length
+(avg_sentence_length - 10) / 15 +  # Score from sentence length
+specialized_count / 20  # Score from specialized terms
+⋮----
+# Ensure score is between 0 and 5
+return max(0, min(5, complexity + 2))  # Baseline of 2
+⋮----
+def conversation_to_markdown(self, conversation: Dict[str, Any]) -> str
+⋮----
+"""
+        Convert a parsed conversation to Markdown format.
+        
+        Args:
+            conversation: A parsed conversation dictionary
+            
+        Returns:
+            Markdown-formatted string representation
+        """
+# Conversation metadata
+title = conversation.get('title', 'Untitled Conversation')
+create_date = conversation.get('create_time_iso', 'Unknown Date')
+⋮----
+create_date = create_date.split('T')[0]
+⋮----
+# Create YAML frontmatter
+md = f"""---
+# Add messages
+⋮----
+text = message.get('text', '')
+⋮----
+def conversation_to_html(self, conversation: Dict[str, Any]) -> str
+⋮----
+"""
+        Convert a parsed conversation to HTML format.
+        
+        Args:
+            conversation: A parsed conversation dictionary
+            
+        Returns:
+            HTML-formatted string representation
+        """
+⋮----
+# Create HTML
+html = f"""<!DOCTYPE html>
+⋮----
+role = message.get('role', 'unknown').lower()
+⋮----
+def main()
+⋮----
+"""Main function for demonstration and testing."""
+⋮----
+parser = argparse.ArgumentParser(description="Process ChatGPT JSON data files")
+⋮----
+args = parser.parse_args()
+⋮----
+# Set up logging
+log_level = logging.DEBUG if args.verbose else logging.INFO
+parser = ChatGPTJSONParser(log_level=log_level)
+⋮----
+# Parse the input file
+conversations = parser.parse_file(args.input_file)
+⋮----
+# Create output directory if needed
+output_dir = args.output or "parsed_conversations"
+⋮----
+# Process each conversation
+⋮----
+# Create a clean filename
+title = conversation.get('title', f'conversation_{idx}')
+clean_title = re.sub(r'[^\w\s-]', '', title).strip().replace(' ', '_')
+⋮----
+# Output as JSON
+output_file = os.path.join(output_dir, f"{clean_title}.json")
+⋮----
+# Output as Markdown
+output_file = os.path.join(output_dir, f"{clean_title}.md")
+⋮----
+# Output as HTML
+output_file = os.path.join(output_dir, f"{clean_title}.html")
+
+================
+File: core/metadata_extractor.py
+================
+#!/usr/bin/env python3
+"""
+Metadata Extractor for ChatGPT Data Processor
+
+This module extracts enhanced metadata from ChatGPT conversations,
+with a specific focus on neurodivergent-specific markers.
+"""
+⋮----
+class MetadataExtractor
+⋮----
+"""Extracts enhanced metadata from ChatGPT conversations with a neurodivergent focus."""
+⋮----
+def __init__(self, log_level=logging.INFO)
+⋮----
+"""Initialize the metadata extractor."""
+⋮----
+handler = logging.StreamHandler()
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+⋮----
+def extract_metadata(self, conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""
+        Extract enhanced metadata from a conversation.
+        
+        Args:
+            conversation: Parsed conversation data
+            
+        Returns:
+            Dictionary with enhanced metadata
+        """
+metadata = {
+⋮----
+def _extract_message_stats(self, conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""Extract basic message statistics."""
+messages = conversation.get('messages', [])
+⋮----
+stats = {
+⋮----
+user_lengths = []
+assistant_lengths = []
+user_words = 0
+assistant_words = 0
+⋮----
+role = msg.get('role', '').lower()
+text = msg.get('text', '')
+⋮----
+# Count words
+word_count = len(re.findall(r'\b\w+\b', text))
+⋮----
+# Calculate averages
+⋮----
+def _extract_cognitive_markers(self, conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""Extract markers related to cognitive patterns."""
+⋮----
+markers = {
+⋮----
+# Extract all user messages
+user_messages = [msg.get('text', '') for msg in messages if msg.get('role', '').lower() == 'user']
+⋮----
+# Check for hyperfocus (long, detailed messages)
+long_messages = sum(1 for text in user_messages if len(text) > 300)
+⋮----
+# Check for detailed explanations
+detail_markers = ['detailed', 'specifically', 'precisely', 'exactly', 'step by step', 'comprehensive']
+detail_count = sum(1 for text in user_messages if any(marker in text.lower() for marker in detail_markers))
+⋮----
+# Count question marks as indicators of question density
+question_marks = sum(text.count('?') for text in user_messages)
+⋮----
+# Check for topic shifts
+previous_topic = None
+topic_shifts = 0
+⋮----
+# Extract first sentence as a simple topic indicator
+sentences = text.split('.')
+⋮----
+current_topic = sentences[0][:50]
+⋮----
+# Check if topic appears to have shifted
+⋮----
+previous_topic = current_topic
+⋮----
+# Check for complexity markers (long words, specialized terminology)
+complexity_indicators = [
+⋮----
+r'\b\w{10,}\b',  # Long words (10+ characters)
+r'\b[a-z]+ology\b',  # Words ending in 'ology'
+r'\b[a-z]+ational\b',  # Words ending in 'ational'
+r'\b[a-z]+istic\b',  # Words ending in 'istic'
+r'\b[a-z]+ization\b',  # Words ending in 'ization'
+r'\bmeta[a-z]+\b',  # Words starting with 'meta'
+r'\binter[a-z]+\b',  # Words starting with 'inter'
+⋮----
+complexity_count = 0
+⋮----
+def _extract_emotional_markers(self, conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""Extract markers related to emotional states."""
+⋮----
+full_text = ' '.join(user_messages)
+⋮----
+# Define emotion word dictionaries
+positive_words = [
+⋮----
+negative_words = [
+⋮----
+uncertainty_words = [
+⋮----
+frustration_words = [
+⋮----
+# Count emotional words
+found_emotional_words = []
+⋮----
+count = len(re.findall(r'\b' + word + r'\b', full_text.lower()))
+⋮----
+# Sort by count and keep top 10
+⋮----
+def _extract_executive_function(self, conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""Extract markers related to executive function."""
+⋮----
+# Task-related patterns
+task_patterns = [
+⋮----
+matches = re.findall(pattern, full_text, re.IGNORECASE)
+⋮----
+# Planning-related patterns
+planning_patterns = [
+⋮----
+# Organization-related patterns
+org_patterns = [
+⋮----
+# Time management patterns
+time_patterns = [
+⋮----
+# Extract potential tasks
+task_sentences = []
+sentences = re.split(r'[.!?]+', full_text)
+⋮----
+# Clean up the sentence
+clean_sentence = sentence.strip()
+⋮----
+markers['potential_tasks'] = task_sentences[:5]  # Limit to top 5 tasks
+⋮----
+def _extract_model_info(self, conversation: Dict[str, Any]) -> str
+⋮----
+"""Extract the model information from the conversation."""
+⋮----
+model_slug = conversation.get('model_slug', '')
+⋮----
+# Try to extract from other metadata
+model = ''
+⋮----
+model = 'gpt-4'
+⋮----
+model = 'gpt-3.5-turbo'
+⋮----
+def _text_similarity(self, text1: str, text2: str) -> float
+⋮----
+"""
+        Calculate a simple similarity score between two text snippets.
+        
+        Args:
+            text1: First text snippet
+            text2: Second text snippet
+            
+        Returns:
+            Similarity score between 0 and 1
+        """
+# Convert to lowercase and tokenize
+words1 = set(text1.lower().split())
+words2 = set(text2.lower().split())
+⋮----
+# Remove very common words
+common_words = {'the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'with', 'by'}
+words1 = words1 - common_words
+words2 = words2 - common_words
+⋮----
+# Calculate Jaccard similarity
+⋮----
+intersection = len(words1.intersection(words2))
+union = len(words1.union(words2))
+⋮----
+def extract_metadata(conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""
+    Convenience function to extract metadata from a single conversation.
+    
+    Args:
+        conversation: Parsed conversation data
+        
+    Returns:
+        Dictionary with extracted metadata
+    """
+extractor = MetadataExtractor()
+⋮----
+def main()
+⋮----
+"""Main function for demonstration and testing."""
+⋮----
+parser = argparse.ArgumentParser(description="Extract metadata from ChatGPT conversations")
+⋮----
+args = parser.parse_args()
+⋮----
+# Set up logging
+log_level = logging.DEBUG if args.verbose else logging.INFO
+⋮----
+# Load conversation data
+⋮----
+conversation = json.load(f)
+⋮----
+# Extract metadata
+extractor = MetadataExtractor(log_level=log_level)
+metadata = extractor.extract_metadata(conversation)
+⋮----
+# Output metadata
+
+================
+File: core/nlp_pipeline.py
+================
+#!/usr/bin/env python3
+"""
+Simplified NLP Pipeline for ChatGPT Data Processor
+
+This module provides basic NLP capabilities for analyzing ChatGPT conversations,
+focusing on features relevant to neurodivergent users.
+
+Key functions:
+- Topic extraction
+- Sentiment analysis
+- Cognitive pattern detection
+- Interest tracking
+"""
+⋮----
+# Optional imports - will be used if available
+⋮----
+NLTK_AVAILABLE = True
+⋮----
+NLTK_AVAILABLE = False
+⋮----
+NUMPY_AVAILABLE = True
+⋮----
+NUMPY_AVAILABLE = False
+⋮----
+SKLEARN_AVAILABLE = True
+⋮----
+SKLEARN_AVAILABLE = False
+⋮----
+class SimplifiedNLPPipeline
+⋮----
+"""A lightweight NLP pipeline for ChatGPT conversation analysis."""
+⋮----
+def __init__(self, db_path: Optional[str] = None, log_level=logging.INFO)
+⋮----
+"""Initialize the NLP pipeline."""
+⋮----
+handler = logging.StreamHandler()
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+⋮----
+# Initialize NLTK resources if available
+⋮----
+def analyze_conversation(self, conversation: Dict[str, Any]) -> Dict[str, Any]
+⋮----
+"""
+        Process a conversation and extract insights.
+        
+        Args:
+            conversation: Parsed conversation data
+            
+        Returns:
+            Dictionary with analysis results
+        """
+results = {
+⋮----
+# Extract full text for analysis
+full_text = conversation.get('full_text', '')
+⋮----
+full_text = ' '.join([msg.get('text', '') for msg in conversation['messages']])
+⋮----
+# Extract topics
+⋮----
+# Basic sentiment analysis
+⋮----
+# Find cognitive patterns
+⋮----
+# Identify potential special interests
+⋮----
+# Find executive function markers
+⋮----
+def extract_topics(self, text: str) -> List[Dict[str, Any]]
+⋮----
+"""
+        Extract main topics from text.
+        
+        Args:
+            text: Text to analyze
+            
+        Returns:
+            List of topic dictionaries with name and relevance
+        """
+topics = []
+⋮----
+# Use TF-IDF for more advanced topic extraction
+⋮----
+stop_words = set(stopwords.words('english'))
+tfidf = TfidfVectorizer(max_features=100, stop_words=stop_words)
+⋮----
+# Split text into sentences
+sentences = sent_tokenize(text)
+⋮----
+# Calculate TF-IDF
+tfidf_matrix = tfidf.fit_transform(sentences)
+feature_names = tfidf.get_feature_names_out()
+⋮----
+# Extract top terms
+dense = tfidf_matrix.todense()
+⋮----
+dense_arr = np.array(dense)
+sums = dense_arr.sum(axis=0)
+top_indices = sums.argsort()[0, -10:]
+top_terms = [feature_names[i] for i in top_indices[0]]
+⋮----
+if len(term) > 3:  # Filter out very short terms
+⋮----
+# Fallback to simple keyword extraction
+⋮----
+# Clean and tokenize text
+clean_text = re.sub(r'[^\w\s]', '', text.lower())
+words = clean_text.split()
+⋮----
+# Remove common words
+common_words = {'the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'with', 'by',
+⋮----
+filtered_words = [word for word in words if word not in common_words and len(word) > 3]
+⋮----
+# Count word frequencies
+word_counts = Counter(filtered_words)
+⋮----
+# Extract top words as topics
+⋮----
+def analyze_sentiment(self, text: str) -> Dict[str, Any]
+⋮----
+"""
+        Perform basic sentiment analysis.
+        
+        Args:
+            text: Text to analyze
+            
+        Returns:
+            Dictionary with sentiment metrics
+        """
+# Define simple emotion lexicons
+positive_words = {'good', 'great', 'excellent', 'wonderful', 'amazing', 'fantastic',
+⋮----
+negative_words = {'bad', 'terrible', 'awful', 'horrible', 'poor', 'negative',
+⋮----
+uncertainty_words = {'maybe', 'perhaps', 'possibly', 'probably', 'might', 'may',
+⋮----
+certainty_words = {'certainly', 'definitely', 'absolutely', 'surely', 'clearly',
+⋮----
+# Clean and tokenize text
+⋮----
+# Count sentiment words
+pos_count = sum(1 for word in words if word in positive_words)
+neg_count = sum(1 for word in words if word in negative_words)
+uncertainty_count = sum(1 for word in words if word in uncertainty_words)
+certainty_count = sum(1 for word in words if word in certainty_words)
+⋮----
+# Calculate sentiment scores
+total_words = len(words) if words else 1  # Avoid division by zero
+⋮----
+def detect_cognitive_patterns(self, text: str, messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]
+⋮----
+"""
+        Detect patterns that may indicate different cognitive states.
+        
+        Args:
+            text: Full conversation text
+            messages: List of message dictionaries
+            
+        Returns:
+            List of detected cognitive patterns
+        """
+patterns = []
+⋮----
+# Check for hyperfocus indicators
+⋮----
+# Find messages with high complexity or detail
+detailed_messages = []
+⋮----
+msg_text = msg.get('text', '')
+⋮----
+# Check message length (longer messages may indicate hyperfocus)
+⋮----
+# Check for detailed explanations
+⋮----
+# Check for context switching
+topic_shifts = 0
+previous_topic = None
+⋮----
+# Extract simple topic by looking at first sentence
+sentences = msg_text.split('.')
+⋮----
+current_topic = sentences[0][:50]
+⋮----
+# Check if this appears to be a topic shift
+⋮----
+previous_topic = current_topic
+⋮----
+# Check for perfectionism indicators
+perfectionism_markers = re.findall(r'(perfect|exact|precise|correct|right way|best practice|optimal|ideal|flawless)', text, re.IGNORECASE)
+⋮----
+def identify_special_interests(self, messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]
+⋮----
+"""
+        Identify potential special interests based on message patterns.
+        
+        Args:
+            messages: List of message dictionaries
+            
+        Returns:
+            List of potential special interests
+        """
+⋮----
+# Extract all user messages
+user_texts = [msg.get('text', '') for msg in messages if msg.get('role') == 'user']
+⋮----
+# Combine all user text
+combined_text = ' '.join(user_texts)
+⋮----
+# Extract topics using the extract_topics method
+all_topics = self.extract_topics(combined_text)
+⋮----
+# Filter to find recurring topics that may indicate special interests
+special_interests = []
+⋮----
+# Count occurrences in individual messages
+topic_name = topic['name']
+occurrences = sum(1 for text in user_texts if topic_name in text.lower())
+⋮----
+# If a topic appears in multiple messages, it might be a special interest
+⋮----
+def detect_executive_function_markers(self, text: str) -> Dict[str, Any]
+⋮----
+"""
+        Detect markers related to executive function.
+        
+        Args:
+            text: Text to analyze
+            
+        Returns:
+            Dictionary with executive function markers
+        """
+# Initialize results
+⋮----
+# Look for task-related markers
+task_patterns = [
+⋮----
+matches = re.findall(pattern, text, re.IGNORECASE)
+⋮----
+# Extract potential tasks
+task_sentences = []
+sentences = re.split(r'[.!?]+', text)
+⋮----
+# Clean up the sentence
+clean_sentence = sentence.strip()
+⋮----
+results['potential_tasks'] = task_sentences[:5]  # Limit to top 5 tasks
+⋮----
+# Check for planning markers
+planning_patterns = [
+⋮----
+# Check for organization markers
+org_patterns = [
+⋮----
+# Check for time management markers
+time_patterns = [
+⋮----
+# Check for working memory markers
+memory_patterns = [
+⋮----
+def _text_similarity(self, text1: str, text2: str) -> float
+⋮----
+"""
+        Calculate a simple similarity score between two text snippets.
+        
+        Args:
+            text1: First text snippet
+            text2: Second text snippet
+            
+        Returns:
+            Similarity score between 0 and 1
+        """
+# Convert to lowercase and tokenize
+words1 = set(text1.lower().split())
+words2 = set(text2.lower().split())
+⋮----
+# Remove very common words
+common_words = {'the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'with', 'by'}
+words1 = words1 - common_words
+words2 = words2 - common_words
+⋮----
+# Calculate Jaccard similarity
+⋮----
+intersection = len(words1.intersection(words2))
+union = len(words1.union(words2))
+⋮----
+def save_to_database(self, conversation_id: int, analysis_results: Dict[str, Any]) -> bool
+⋮----
+"""
+        Save analysis results to the database.
+        
+        Args:
+            conversation_id: ID of the conversation in the database
+            analysis_results: Analysis results to save
+            
+        Returns:
+            True if successful, False otherwise
+        """
+⋮----
+conn = sqlite3.connect(self.db_path)
+cursor = conn.cursor()
+⋮----
+# Update conversation with analysis results
+⋮----
+# Save topics
+⋮----
+# Check if topic exists
+⋮----
+result = cursor.fetchone()
+⋮----
+topic_id = result[0]
+# Update topic
+⋮----
+# Insert new topic
+⋮----
+topic_id = cursor.lastrowid
+⋮----
+# Link topic to conversation
+⋮----
+# Save special interests
+⋮----
+# Update as special interest
+⋮----
+# Insert new special interest
+⋮----
+# Save potential tasks
+⋮----
+def analyze_conversation(conversation: Dict[str, Any], db_path: Optional[str] = None) -> Dict[str, Any]
+⋮----
+"""
+    Convenience function to analyze a single conversation.
+    
+    Args:
+        conversation: Parsed conversation data
+        db_path: Optional path to database for saving results
+        
+    Returns:
+        Dictionary with analysis results
+    """
+pipeline = SimplifiedNLPPipeline(db_path)
+⋮----
+def main()
+⋮----
+"""Main function for demonstration and testing."""
+⋮----
+parser = argparse.ArgumentParser(description="Analyze ChatGPT conversations with NLP")
+⋮----
+args = parser.parse_args()
+⋮----
+# Set up logging
+log_level = logging.DEBUG if args.verbose else logging.INFO
+⋮----
+# Load conversation data
+⋮----
+conversation = json.load(f)
+⋮----
+# Create pipeline and analyze conversation
+pipeline = SimplifiedNLPPipeline(args.db, log_level=log_level)
+results = pipeline.analyze_conversation(conversation)
+⋮----
+# Print results
+⋮----
+# Save to database if specified
+
+================
+File: explorer_html/index.html
+================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT Database Explorer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        h1 {
+            margin: 0;
+            color: #333;
+        }
+        .search-container {
+            margin-bottom: 20px;
+        }
+        .search-box {
+            width: 70%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .search-button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .search-button:hover {
+            background-color: #45a049;
+        }
+        .main-content {
+            display: flex;
+            flex: 1;
+        }
+        .results-panel {
+            flex: 1;
+            margin-right: 20px;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+        .detail-panel {
+            flex: 2;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 70vh;
+            white-space: pre-wrap;
+        }
+        .result-item {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .result-item:hover {
+            background-color: #f9f9f9;
+        }
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .result-preview {
+            color: #666;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .highlight {
+            background-color: yellow;
+            font-weight: bold;
+        }
+        .detail-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .detail-content {
+            padding: 10px 0;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+            color: #666;
+        }
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ChatGPT Database Explorer</h1>
+            <p>Search and explore your ChatGPT conversations</p>
+        </header>
+        
+        <div class="search-container">
+            <input type="text" id="searchBox" class="search-box" placeholder="Enter search term...">
+            <button id="searchButton" class="search-button">Search</button>
+        </div>
+        
+        <div class="main-content">
+            <div class="results-panel" id="resultsPanel">
+                <p>Enter a search term above to find conversations.</p>
+            </div>
+            
+            <div class="detail-panel" id="detailPanel">
+                <div class="detail-title" id="detailTitle">No conversation selected</div>
+                <div class="detail-content" id="detailContent">
+                    Select a conversation from the search results to view its contents.
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Simple ChatGPT Database Explorer | Generated on 2025-03-11 06:07:58</p>
+        </footer>
+    </div>
+    
+    <script>
+        document.getElementById('searchButton').addEventListener('click', performSearch);
+        document.getElementById('searchBox').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        function performSearch() {
+            const searchTerm = document.getElementById('searchBox').value.trim();
+            if (!searchTerm) return;
+            
+            const resultsPanel = document.getElementById('resultsPanel');
+            resultsPanel.innerHTML = '<div class="loading">Searching...</div>';
+            
+            fetch(`/search?q=${encodeURIComponent(searchTerm)}`)
+                .then(response => response.json())
+                .then(data => {
+                    displayResults(data.results, searchTerm);
+                })
+                .catch(error => {
+                    resultsPanel.innerHTML = `<p>Error performing search: ${error}</p>`;
+                });
+        }
+        
+        function displayResults(results, searchTerm) {
+            const resultsPanel = document.getElementById('resultsPanel');
+            resultsPanel.innerHTML = '';
+            
+            if (results.length === 0) {
+                resultsPanel.innerHTML = '<p>No results found.</p>';
+                return;
+            }
+            
+            for (const result of results) {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.innerHTML = `
+                    <div class="result-title">${highlightText(result.title, searchTerm)}</div>
+                    <div class="result-preview">${highlightText(result.preview, searchTerm)}</div>
+                    <small>Source: ${result.source}, ID: ${result.id}</small>
+                `;
+                
+                resultItem.addEventListener('click', function() {
+                    loadConversation(result.source, result.id);
+                });
+                
+                resultsPanel.appendChild(resultItem);
+            }
+        }
+        
+        function loadConversation(source, id) {
+            const detailTitle = document.getElementById('detailTitle');
+            const detailContent = document.getElementById('detailContent');
+            
+            detailTitle.textContent = 'Loading...';
+            detailContent.textContent = '';
+            
+            fetch(`/conversation?source=${encodeURIComponent(source)}&id=${encodeURIComponent(id)}`)
+                .then(response => response.json())
+                .then(data => {
+                    detailTitle.textContent = data.title;
+                    detailContent.textContent = data.content;
+                })
+                .catch(error => {
+                    detailTitle.textContent = 'Error';
+                    detailContent.textContent = `Failed to load conversation: ${error}`;
+                });
+        }
+        
+        function highlightText(text, searchTerm) {
+            if (!searchTerm || !text) return text;
+            
+            // Simple case-insensitive replacement
+            const regex = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\]/g, '\$&'), 'gi');
+            return text.replace(regex, match => `<span class="highlight">${match}</span>`);
+        }
+    </script>
+</body>
+</html>
+
+================
+File: templates/index.html
+================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT Conversation Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <style>
+        body { padding-top: 20px; }
+        .conversation { margin-bottom: 20px; }
+        #wordcloud-img { max-width: 100%; height: auto; }
+        .search-result { cursor: pointer; }
+        .search-result:hover { background-color: #f8f9fa; }
+        .nav-tabs { margin-bottom: 20px; }
+        #conversation-viewer { max-height: 600px; overflow-y: auto; white-space: pre-wrap; }
+        mark { background-color: yellow; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mb-4">ChatGPT Conversation Dashboard</h1>
+        
+        <ul class="nav nav-tabs" id="myTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="search-tab" data-bs-toggle="tab" data-bs-target="#search" 
+                        type="button" role="tab" aria-controls="search" aria-selected="true">Search</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" data-bs-target="#analytics" 
+                        type="button" role="tab" aria-controls="analytics" aria-selected="false">Analytics</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="myTabContent">
+            <!-- Search Tab -->
+            <div class="tab-pane fade show active" id="search" role="tabpanel" aria-labelledby="search-tab">
+                <div class="row mb-4">
+                    <div class="col">
+                        <div class="input-group">
+                            <input type="text" id="search-input" class="form-control" placeholder="Search conversations...">
+                            <button class="btn btn-primary" id="search-button">Search</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-5">
+                        <div id="search-results" class="list-group"></div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="card">
+                            <div class="card-header" id="conversation-title">Select a conversation</div>
+                            <div class="card-body">
+                                <div id="conversation-viewer">
+                                    <p class="text-muted">Conversation content will appear here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analytics Tab -->
+            <div class="tab-pane fade" id="analytics" role="tabpanel" aria-labelledby="analytics-tab">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Statistics</div>
+                            <div class="card-body">
+                                <div id="stats-container">Loading statistics...</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Topic Distribution</div>
+                            <div class="card-body">
+                                <canvas id="topics-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col">
+                        <div class="card">
+                            <div class="card-header">Word Cloud</div>
+                            <div class="card-body text-center">
+                                <img id="wordcloud-img" src="" alt="Word Cloud">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <script>
+        // Global variables
+        let topicsChart = null;
+        
+        // Load word cloud on analytics tab click
+        document.getElementById('analytics-tab').addEventListener('click', function() {
+            loadWordCloud();
+            loadStats();
+        });
+        
+        // Search functionality
+        document.getElementById('search-button').addEventListener('click', performSearch);
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        function performSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return;
+            
+            fetch(`/search?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    displaySearchResults(data.results);
+                })
+                .catch(error => console.error('Error searching:', error));
+        }
+        
+        function displaySearchResults(results) {
+            const resultsContainer = document.getElementById('search-results');
+            resultsContainer.innerHTML = '';
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = '<p class="text-muted">No results found</p>';
+                return;
+            }
+            
+            results.forEach(result => {
+                const resultItem = document.createElement('div');
+                resultItem.classList.add('list-group-item', 'search-result');
+                resultItem.innerHTML = `
+                    <h5 class="mb-1">${result.title}</h5>
+                    <p class="mb-1">${result.highlight}</p>
+                    <small class="text-muted">Source: ${result.source}, ID: ${result.id}</small>
+                `;
+                
+                resultItem.addEventListener('click', () => {
+                    loadConversation(result.source, result.id);
+                });
+                
+                resultsContainer.appendChild(resultItem);
+            });
+        }
+        
+        function loadConversation(source, id) {
+            fetch(`/conversation/${source}/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('conversation-title').textContent = data.title;
+                    document.getElementById('conversation-viewer').textContent = data.content;
+                })
+                .catch(error => console.error('Error loading conversation:', error));
+        }
+        
+        function loadWordCloud() {
+            fetch('/wordcloud')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('wordcloud-img').src = `data:image/png;base64,${data.wordcloud}`;
+                })
+                .catch(error => console.error('Error loading word cloud:', error));
+        }
+        
+        function loadStats() {
+            fetch('/stats')
+                .then(response => response.json())
+                .then(data => {
+                    displayStats(data);
+                    displayTopicsChart(data.topic_distribution);
+                })
+                .catch(error => console.error('Error loading stats:', error));
+        }
+        
+        function displayStats(stats) {
+            const statsContainer = document.getElementById('stats-container');
+            statsContainer.innerHTML = `
+                <p><strong>Total Conversations:</strong> ${stats.total_files + stats.total_dialogues}</p>
+                <p><strong>Files Database Entries:</strong> ${stats.total_files}</p>
+                <p><strong>Dialogue Database Entries:</strong> ${stats.total_dialogues}</p>
+                <p><strong>Average Conversation Length:</strong> ${Math.round(stats.average_length)} characters</p>
+            `;
+        }
+        
+        function displayTopicsChart(topicDistribution) {
+            const ctx = document.getElementById('topics-chart').getContext('2d');
+            
+            // If chart already exists, destroy it
+            if (topicsChart) {
+                topicsChart.destroy();
+            }
+            
+            // Prepare data
+            const labels = Object.keys(topicDistribution);
+            const data = Object.values(topicDistribution);
+            
+            // Create chart
+            topicsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Topic Frequency',
+                        data: data,
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
+================
+File: .gitignore
+================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# celery beat schedule file
+celerybeat-schedule
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+
+# IDE settings
+.idea/
+.vscode/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Temporary files
+*.swp
+*.swo
+*~
+.~*
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Archive files
+*.zip
+*.tar.gz
+*.tgz
+*.rar
+
+# Project specific
+CHATGPT/
+
+================
+File: chatgpt_dashboard.py
+================
+app = Flask(__name__)
+⋮----
+# Ensure the static and templates directories exist
+⋮----
+def get_db_connection(db_path)
+⋮----
+"""Create a database connection to the SQLite database"""
+conn = sqlite3.connect(db_path)
+conn.row_factory = sqlite3.Row  # This enables column access by name
+⋮----
+def search_conversations(query, limit=100)
+⋮----
+"""Search conversations in both databases"""
+results = []
+⋮----
+# Search in CHATGPT_files.db
+conn = get_db_connection('CHATGPT_files.db')
+file_results = conn.execute(
+⋮----
+# Search in dialogueEXP2.db
+conn = get_db_connection('dialogueEXP2.db')
+dialogue_results = conn.execute(
+⋮----
+preview = row['content_preview']
+# Extract a title from the first line of content
+title = preview.split('\n')[0] if '\n' in preview else preview[:50] + '...'
+⋮----
+def highlight_search_term(text, query)
+⋮----
+"""Highlight the search term in the text"""
+⋮----
+# Simple case-insensitive replacement
+pattern = re.compile(re.escape(query), re.IGNORECASE)
+⋮----
+def get_conversation_by_id(source, id)
+⋮----
+"""Get full conversation by ID and source"""
+⋮----
+result = conn.execute(
+⋮----
+content = result['user_ChatGPT_PAIR']
+title = content.split('\n')[0] if '\n' in content else content[:50] + '...'
+⋮----
+def generate_word_cloud()
+⋮----
+"""Generate word cloud from all conversations"""
+all_text = ""
+⋮----
+# Get text from CHATGPT_files.db
+⋮----
+files_results = conn.execute("SELECT text_content FROM files").fetchall()
+⋮----
+# Get text from dialogueEXP2.db
+⋮----
+dialogue_results = conn.execute("SELECT user_ChatGPT_PAIR FROM dialogue").fetchall()
+⋮----
+# Generate word cloud
+stopwords = {'the', 'a', 'to', 'and', 'is', 'in', 'it', 'I', 'that', 'had', 'on', 'for', 'you', 'ChatGPT', 'user', 'of', 'with', 'as', 'are', 'this', 'be', 'from', 'have', 'at', 'or', 'was', 'by', 'they', 'an', 'but', 'not', 'if', 'were', 'we', 'what', 'when', 'how', 'there', 'can', 'all', 'been', 'would', 'their', 'will', 'which', 'your', 'has'}
+wordcloud = WordCloud(width=800, height=400, background_color='white', stopwords=stopwords, max_words=100).generate(all_text)
+⋮----
+# Save the word cloud to a base64 encoded image
+img = io.BytesIO()
+⋮----
+def get_conversation_stats()
+⋮----
+"""Get statistics about the conversations"""
+stats = {
+⋮----
+# Get stats from CHATGPT_files.db
+⋮----
+# Extract topics from filenames
+topics = []
+⋮----
+filename = row['filename']
+# Extract potential topic from filename (before first space or special character)
+match = re.search(r'^([A-Za-z0-9]+)', filename)
+⋮----
+# Close connection
+⋮----
+# Get stats from dialogueEXP2.db
+⋮----
+# Get average length of conversations
+total_length = 0
+count = 0
+⋮----
+# From files
+⋮----
+# From dialogue
+⋮----
+# Get topic distribution
+topic_counter = Counter(topics)
+⋮----
+@app.route('/')
+def index()
+⋮----
+"""Render the home page"""
+⋮----
+@app.route('/search')
+def search()
+⋮----
+"""Search the conversations"""
+query = request.args.get('q', '')
+⋮----
+results = search_conversations(query)
+⋮----
+@app.route('/conversation/<source>/<int:id>')
+def get_conversation(source, id)
+⋮----
+"""Get a specific conversation"""
+conversation = get_conversation_by_id(source, id)
+⋮----
+@app.route('/wordcloud')
+def wordcloud()
+⋮----
+"""Generate and return word cloud"""
+word_cloud_b64 = generate_word_cloud()
+⋮----
+@app.route('/stats')
+def stats()
+⋮----
+# Create HTML templates
+
+================
+File: chatgpt_data_analyzer.py
+================
+#!/usr/bin/env python3
+"""
+ChatGPT Data Analyzer - Extract insights from ChatGPT database files
+
+This script extracts insights from the CHATGPT_files.db and dialogueEXP2.db databases.
+It demonstrates how to programmatically analyze the conversation data.
+
+Usage:
+    python chatgpt_data_analyzer.py
+
+Output:
+    Various analysis results will be printed to the console.
+    Optionally saves visualizations to the 'analysis_output' directory.
+"""
+⋮----
+# Create output directory
+output_dir = 'analysis_output'
+⋮----
+# Initialize NLTK (uncomment if running for the first time)
+# nltk.download('stopwords')
+# nltk.download('punkt')
+⋮----
+def get_db_connection(db_path)
+⋮----
+"""Create a database connection to the SQLite database"""
+conn = sqlite3.connect(db_path)
+⋮----
+def load_files_data()
+⋮----
+"""Load data from the CHATGPT_files.db database"""
+conn = get_db_connection('CHATGPT_files.db')
+query = "SELECT id, filename, text_content, format FROM files"
+df = pd.DataFrame(conn.execute(query).fetchall())
+⋮----
+def load_dialogue_data()
+⋮----
+"""Load data from the dialogueEXP2.db database"""
+conn = get_db_connection('dialogueEXP2.db')
+query = "SELECT id, user_ChatGPT_PAIR FROM dialogue"
+⋮----
+def extract_conversations(dialogue_df)
+⋮----
+"""Extract user and ChatGPT messages from dialogue data"""
+conversations = []
+⋮----
+text = row['user_ChatGPT_PAIR']
+⋮----
+# Split the conversation into user and ChatGPT parts
+parts = re.split(r'(?:^|\n)(?:user|ChatGPT)\n', text, flags=re.IGNORECASE)
+parts = [p.strip() for p in parts if p.strip()]
+⋮----
+def extract_topics_from_filenames(files_df)
+⋮----
+"""Extract potential topics from filenames"""
+topics = []
+⋮----
+# Extract first word or characters before special characters
+match = re.search(r'^([A-Za-z0-9]+)', filename)
+⋮----
+def analyze_word_frequency(files_df, dialogue_df)
+⋮----
+"""Analyze word frequency across all conversations"""
+# Combine all text
+all_text = " ".join(files_df['text_content'].astype(str))
+⋮----
+# Tokenize
+words = re.findall(r'\b[A-Za-z]{3,}\b', all_text.lower())
+⋮----
+# Remove stopwords
+stop_words = set(stopwords.words('english'))
+custom_stopwords = {'user', 'chatgpt', 'would', 'could', 'also', 'using', 'used'}
+⋮----
+filtered_words = [word for word in words if word not in stop_words]
+⋮----
+# Count words
+word_counts = Counter(filtered_words)
+⋮----
+def generate_word_cloud(word_counts)
+⋮----
+"""Generate and save word cloud from word counts"""
+wordcloud = WordCloud(width=1200, height=800, background_color='white', max_words=100).generate_from_frequencies(word_counts)
+⋮----
+def plot_top_topics(topics)
+⋮----
+"""Plot top conversation topics"""
+topic_counts = Counter(topics)
+top_topics = topic_counts.most_common(15)
+⋮----
+labels = [item[0] for item in top_topics]
+values = [item[1] for item in top_topics]
+⋮----
+bars = plt.bar(labels, values, color='skyblue')
+⋮----
+# Add value labels on top of bars
+⋮----
+height = bar.get_height()
+⋮----
+def analyze_message_lengths(conversations)
+⋮----
+"""Analyze message lengths in conversations"""
+user_lengths = []
+chatgpt_lengths = []
+⋮----
+parts = conv['parts']
+⋮----
+# Simple heuristic: even parts are user, odd parts are ChatGPT
+# This is a simplification and might need adjustment
+⋮----
+if i % 2 == 0:  # User message (starting with 0)
+⋮----
+else:  # ChatGPT message
+⋮----
+def print_statistics(files_df, dialogue_df, length_stats, word_counts)
+⋮----
+"""Print various statistics about the conversations"""
+⋮----
+def main()
+⋮----
+# Load data
+⋮----
+files_df = load_files_data()
+dialogue_df = load_dialogue_data()
+⋮----
+# Process conversations
+⋮----
+conversations = extract_conversations(dialogue_df)
+topics = extract_topics_from_filenames(files_df)
+⋮----
+# Analyze data
+⋮----
+word_counts = analyze_word_frequency(files_df, dialogue_df)
+⋮----
+length_stats = analyze_message_lengths(conversations)
+⋮----
+# Print statistics
+
+================
+File: chatgpt_full_text_indexer.py
+================
+#!/usr/bin/env python3
+"""
+ChatGPT Full-Text Indexer
+
+This script creates full-text search indexes for your ChatGPT databases
+to enable fast and powerful searching capabilities. It uses SQLite's built-in
+FTS5 extension to create virtual tables that index your conversation content.
+
+Usage:
+    python chatgpt_full_text_indexer.py [--search TERM]
+    
+    --search TERM    Search the indexed databases for the given term
+"""
+⋮----
+# Name for the indexing database
+FTS_DB = 'chatgpt_search_index.db'
+⋮----
+def get_db_connection(db_path)
+⋮----
+"""Create a database connection to the SQLite database"""
+⋮----
+conn = sqlite3.connect(db_path)
+⋮----
+def check_fts5_support()
+⋮----
+"""Check if SQLite supports FTS5"""
+conn = sqlite3.connect(':memory:')
+cursor = conn.cursor()
+⋮----
+def create_index_db()
+⋮----
+"""Create the FTS index database"""
+conn = get_db_connection(FTS_DB)
+⋮----
+# Create a table to store metadata about our indexes
+⋮----
+# Create FTS5 virtual table for CHATGPT_files.db
+⋮----
+# Create FTS5 virtual table for dialogueEXP2.db
+⋮----
+def extract_title_from_content(content, max_length=50)
+⋮----
+"""Extract a title from conversation content"""
+# Try to get the first line
+first_line = content.split('\n', 1)[0].strip()
+⋮----
+# Remove user/ChatGPT prefixes if present
+⋮----
+first_line = re.sub(r'^(?:user|ChatGPT)\s*', '', first_line, flags=re.IGNORECASE)
+⋮----
+# Truncate if too long
+⋮----
+first_line = first_line[:max_length] + "..."
+⋮----
+def index_files_db()
+⋮----
+"""Index the CHATGPT_files.db database"""
+⋮----
+# Connect to the source and target databases
+source_conn = get_db_connection('CHATGPT_files.db')
+⋮----
+target_conn = get_db_connection(FTS_DB)
+⋮----
+# First, clear existing records
+⋮----
+# Get all records from the source database
+cursor = source_conn.execute("SELECT id, filename, text_content FROM files")
+⋮----
+# Prepare the insert statement
+insert_stmt = target_conn.prepare('''
+⋮----
+count = 0
+# Start a transaction for better performance
+⋮----
+# Insert into the FTS table
+⋮----
+str(count),  # Generate a sequential ID for the FTS table
+⋮----
+str(row['id'])  # Store the original ID as source_id
+⋮----
+# Commit the transaction
+⋮----
+# Update metadata
+⋮----
+def index_dialogue_db()
+⋮----
+"""Index the dialogueEXP2.db database"""
+⋮----
+source_conn = get_db_connection('dialogueEXP2.db')
+⋮----
+cursor = source_conn.execute("SELECT id, user_ChatGPT_PAIR FROM dialogue")
+⋮----
+content = row['user_ChatGPT_PAIR']
+title = extract_title_from_content(content)
+⋮----
+def search_index(query, limit=100)
+⋮----
+"""Search the index with FTS5 query syntax"""
+⋮----
+results = []
+⋮----
+# Search the files index
+files_cursor = conn.execute('''
+⋮----
+# Search the dialogue index
+dialogue_cursor = conn.execute('''
+⋮----
+# Sort by relevance
+⋮----
+def get_index_statistics()
+⋮----
+"""Get statistics about the indexed data"""
+⋮----
+stats = {
+⋮----
+def print_search_results(results)
+⋮----
+"""Print search results to the console"""
+⋮----
+# Clean up the preview for terminal display
+⋮----
+preview = re.sub(r'</?mark>', '\033[1;33m', result['preview'])
+preview = preview.replace('\033[1;33m\033[1;33m', '\033[0m')
+⋮----
+def print_search_help()
+⋮----
+"""Print help text for FTS5 search syntax"""
+⋮----
+def interactive_search()
+⋮----
+"""Run an interactive search interface"""
+⋮----
+stats = get_index_statistics()
+⋮----
+query = input("\nSearch query: ").strip()
+⋮----
+start_time = time.time()
+results = search_index(query)
+search_time = time.time() - start_time
+⋮----
+def main()
+⋮----
+parser = argparse.ArgumentParser(description='ChatGPT Full-Text Indexer')
+⋮----
+args = parser.parse_args()
+⋮----
+# Check if SQLite supports FTS5
+⋮----
+# If the index DB doesn't exist or rebuild is requested, create and populate it
+⋮----
+files_count = index_files_db()
+dialogue_count = index_dialogue_db()
+⋮----
+# If a search term is provided, search the index
+⋮----
+results = search_index(args.search)
+⋮----
+elif not args.rebuild:  # If not rebuilding or searching, start interactive mode
+
+================
+File: chatgpt_processor.py
+================
+#!/usr/bin/env python3
+⋮----
+'''
+ChatGPT Dataset Processor
+
+This script processes ChatGPT conversation data by:
+1. Creating a working directory with CHATGPT folder
+2. Processing the downloaded ChatGPT dataset zip file
+3. Converting conversations to three formats: JSON, HTML, and TEXT
+4. Creating a SQLite database to store file information
+5. Storing dialogue data in a separate database
+
+Directory structure:
+- CHATGPT/JSON - Individual conversation JSON files
+- CHATGPT/HTML - HTML formatted conversations
+- CHATGPT/TEXT - Plain text formatted conversations
+'''
+⋮----
+def clean_title(title)
+⋮----
+"""Clean a title by removing invalid characters and spaces."""
+valid_chars = set(string.ascii_letters + string.digits + string.whitespace)
+cleaned_title = ''.join(char if char in valid_chars else '' for char in title)
+cleaned_title = cleaned_title.replace(' ', '')  # Replace spaces with empty string
+⋮----
+def make_path_exist(directory)
+⋮----
+"""Create a directory if it doesn't exist."""
+path = os.path.join(os.getcwd(), directory)
+⋮----
+def get_conversation_messages(conversation)
+⋮----
+"""Extract messages from a conversation."""
+messages = []
+current_node = conversation.get('current_node')
+⋮----
+node = conversation['mapping'][current_node]
+message = node.get('message')
+⋮----
+author = message['author']['role']
+⋮----
+author = 'ChatGPT'
+⋮----
+author = 'Custom user info'
+⋮----
+current_node = node.get('parent')
+⋮----
+return messages[::-1]  # Reverse to get chronological order
+⋮----
+def get_conversation_result(json_data)
+⋮----
+"""Format conversation data as a string."""
+result_str = ""
+⋮----
+title = conversation.get('title', '')
+messages = get_conversation_messages(conversation)
+⋮----
+def convert_to_html(json_file, html_output_file)
+⋮----
+"""Convert JSON conversation to HTML format."""
+⋮----
+json_data = json.load(file)
+⋮----
+result_str = get_conversation_result(json_data)
+⋮----
+result_html = result_str.replace("/n", "XXXXXXX\n")
+result_html = result_html.replace("<", "&lt;")
+result_html = result_html.replace(">", "&gt;")
+⋮----
+line = line.replace("\n", "<br />\n")
+⋮----
+def convert_to_txt(json_file, txt_output_file)
+⋮----
+"""Convert JSON conversation to plain text format."""
+⋮----
+result_txt = result_str.replace("/n", "XXXXXXX\n")
+⋮----
+def split_and_save_and_convert(conversations_file)
+⋮----
+"""Split conversations file into individual files and convert to different formats."""
+directory1 = 'CHATGPT/JSON'
+⋮----
+directory2 = 'CHATGPT/HTML'
+⋮----
+directory3 = 'CHATGPT/TEXT'
+⋮----
+data = json.load(file)
+⋮----
+title = conversation.get('title', 'Unknown_Title')
+title_with_underscores = clean_title(title)
+chapter_filename = f"{title_with_underscores}.json"
+chapter_filepath = os.path.join(directory1, chapter_filename)
+⋮----
+# Convert JSON to HTML
+html_output_file = os.path.join(directory2, f"{title_with_underscores}.html")
+⋮----
+# Convert JSON to TXT
+txt_output_file = os.path.join(directory3, f"{title_with_underscores}.txt")
+⋮----
+def calculate_hash(file_path)
+⋮----
+"""Calculate SHA-256 hash of a file."""
+sha256 = hashlib.sha256()
+⋮----
+while chunk := file.read(8192):  # Read in 8KB chunks
+⋮----
+def insert_file(db_path, filename, content, text_content, hash_value, file_format)
+⋮----
+"""Insert a file into the database."""
+conn = sqlite3.connect(db_path)
+cursor = conn.cursor()
+⋮----
+def insert_text_files(directory, db_path)
+⋮----
+"""Insert text files from a directory into the database."""
+⋮----
+file_path = os.path.join(directory, filename)
+⋮----
+file_content = file.read()
+⋮----
+text_content = file_content.decode('utf-8', errors='ignore')
+hash_value = calculate_hash(file_path)
+⋮----
+def connect_to_database(database_name)
+⋮----
+"""Connect to the SQLite database."""
+⋮----
+conn = sqlite3.connect(database_name)
+⋮----
+def create_table(conn)
+⋮----
+"""Create the dialogue table in the database."""
+⋮----
+c = conn.cursor()
+⋮----
+def insert_dialogue(conn, dialogue_data)
+⋮----
+"""Insert dialogue data into the database."""
+⋮----
+def setup_files_database(db_path)
+⋮----
+"""Set up the files database."""
+⋮----
+# Create a table to store file information
+⋮----
+# Commit changes and close the connection
+⋮----
+def process_conversations_to_dialogue_db(input_file, output_file, db_name)
+⋮----
+"""Process conversations file to dialogue database."""
+# First convert the JSON to text
+⋮----
+# Then process the text file for the dialogue database
+⋮----
+lines = data.read()
+⋮----
+line = lines.replace("user\n", "CHAT_DIALOGUEuser\n")
+⋮----
+# Read the file and insert dialogue into the database
+⋮----
+file_contents = file.read()
+dialogue_parts = file_contents.split("CHAT_DIALOGUE")
+⋮----
+conn = connect_to_database(db_name)
+⋮----
+if dialogue_part.strip():  # Skip empty parts
+⋮----
+if i % 10 == 0:  # Print progress indicator every 10 entries
+⋮----
+def main()
+⋮----
+# Configure logging
+⋮----
+# Create main CHATGPT directory
+⋮----
+# Set up databases
+files_db_path = 'CHATGPT_files.db'
+dialogue_db_path = 'dialogueEXP2.db'
+⋮----
+# Define input and output files
+conversations_file_path = 'CHATGPT/conversations.json'
+temp_txt_output = "conversations_2_text.txt"
+⋮----
+# Check if the conversations.json file exists
+⋮----
+# Process the conversations
+⋮----
+# Insert text files into the database
+⋮----
+input_folder = 'CHATGPT/TEXT'
+⋮----
+# Process conversations to dialogue database
+
+================
+File: chatgpt_summarizer.py
+================
+#!/usr/bin/env python3
+"""
+ChatGPT Conversation Summarizer
+
+This script connects to your ChatGPT databases and generates summaries for each conversation
+using basic NLP techniques. It creates a new database of summaries that can be viewed or
+exported.
+
+Usage:
+    python chatgpt_summarizer.py [--export FORMAT]
+    
+    FORMAT options:
+        txt   - Export to individual text files (default)
+        csv   - Export to a single CSV file
+        json  - Export to a single JSON file
+        html  - Export to an HTML report
+"""
+⋮----
+# Directory for outputs
+SUMMARY_DIR = 'conversation_summaries'
+⋮----
+# Database for storing summaries
+SUMMARY_DB = 'summaries.db'
+⋮----
+def setup_nltk()
+⋮----
+"""Set up NLTK resources safely"""
+⋮----
+# Try to create an unverified SSL context to download NLTK data
+⋮----
+_create_unverified_https_context = ssl._create_unverified_context
+⋮----
+# Download necessary NLTK data
+⋮----
+def get_db_connection(db_path)
+⋮----
+"""Create a database connection to the SQLite database"""
+conn = sqlite3.connect(db_path)
+⋮----
+def create_summary_db()
+⋮----
+"""Create a database to store conversation summaries"""
+conn = sqlite3.connect(SUMMARY_DB)
+c = conn.cursor()
+⋮----
+# Create table for summaries
+⋮----
+def extract_sentences(text, max_sentences=3)
+⋮----
+"""Extract the most important sentences from text"""
+# Basic extraction - first few sentences
+⋮----
+sentences = sent_tokenize(text)
+⋮----
+# Fallback method if sentence tokenization fails
+first_period = text.find('.')
+⋮----
+def summarize_conversation(text, max_length=200)
+⋮----
+"""Create a simple summary of the conversation"""
+# Remove user/ChatGPT labels and clean up text
+clean_text = re.sub(r'(?:^|\n)(?:user|ChatGPT)\n', ' ', text, flags=re.IGNORECASE)
+clean_text = re.sub(r'\s+', ' ', clean_text).strip()
+⋮----
+# Extract key sentences from the beginning
+lead_summary = extract_sentences(clean_text)
+⋮----
+# Truncate if too long
+⋮----
+lead_summary = lead_summary[:max_length] + "..."
+⋮----
+def get_conversation_title(text, max_length=50)
+⋮----
+"""Extract or generate a title for the conversation"""
+# Try to get the first line
+first_line = text.split('\n', 1)[0].strip()
+⋮----
+# Remove user/ChatGPT prefixes if present
+first_line = re.sub(r'^(?:user|ChatGPT)\s*', '', first_line, flags=re.IGNORECASE)
+⋮----
+first_line = first_line[:max_length] + "..."
+⋮----
+def word_count(text)
+⋮----
+"""Count words in text"""
+⋮----
+def process_files_conversations()
+⋮----
+"""Process and summarize conversations from the files database"""
+⋮----
+conn = get_db_connection('CHATGPT_files.db')
+cursor = conn.execute("SELECT id, filename, text_content FROM files")
+⋮----
+summaries = []
+⋮----
+conversation_id = row['id']
+filename = row['filename']
+text = row['text_content']
+⋮----
+# Generate summary
+summary = summarize_conversation(text)
+# Use filename as title, or generate one if needed
+title = filename.replace('.txt', '') if filename else get_conversation_title(text)
+⋮----
+def process_dialogue_conversations()
+⋮----
+"""Process and summarize conversations from the dialogue database"""
+⋮----
+conn = get_db_connection('dialogueEXP2.db')
+cursor = conn.execute("SELECT id, user_ChatGPT_PAIR FROM dialogue")
+⋮----
+text = row['user_ChatGPT_PAIR']
+⋮----
+title = get_conversation_title(text)
+⋮----
+def save_summaries(summaries)
+⋮----
+"""Save summaries to the database"""
+⋮----
+def export_to_txt(summaries)
+⋮----
+"""Export summaries to individual text files"""
+txt_dir = os.path.join(SUMMARY_DIR, 'txt')
+⋮----
+# Create safe filename
+safe_title = re.sub(r'[^\w\s-]', '', summary['title']).strip().replace(' ', '_')
+filename = f"{i+1:04d}_{safe_title[:30]}.txt"
+filepath = os.path.join(txt_dir, filename)
+⋮----
+def export_to_csv(summaries)
+⋮----
+"""Export summaries to a CSV file"""
+csv_path = os.path.join(SUMMARY_DIR, 'summaries.csv')
+⋮----
+# Simple CSV export (without using pandas)
+⋮----
+# Write header
+⋮----
+# Write data
+⋮----
+# Escape commas and quotes in text fields
+title = f'"{summary["title"].replace('"', '""')}"'
+summary_text = f'"{summary["summary"].replace('"', '""')}"'
+⋮----
+def export_to_json(summaries)
+⋮----
+"""Export summaries to a JSON file"""
+json_path = os.path.join(SUMMARY_DIR, 'summaries.json')
+⋮----
+def export_to_html(summaries)
+⋮----
+"""Export summaries to an HTML report"""
+html_path = os.path.join(SUMMARY_DIR, 'summary_report.html')
+⋮----
+def load_summaries_from_db()
+⋮----
+"""Load summaries from the database"""
+⋮----
+cursor = conn.execute("SELECT * FROM summaries ORDER BY id")
+⋮----
+def main()
+⋮----
+parser = argparse.ArgumentParser(description='Generate and export summaries of ChatGPT conversations')
+⋮----
+args = parser.parse_args()
+⋮----
+# Setup NLTK for better summarization
+⋮----
+# Create the summary database
+⋮----
+# Process conversations from both databases
+all_summaries = []
+⋮----
+# Save summaries to database
+⋮----
+# Load all summaries (including any previously saved ones)
+all_summaries = load_summaries_from_db()
+⋮----
+# Export based on format
+⋮----
+html_path = export_to_html(all_summaries)
+# Try to open the HTML file in a browser
+
+================
+File: DEVELOPER_HANDOVER.md
+================
+# Developer Handover Report: ChatGPT Data Processor Project
+
+## Executive Summary
+
+This project consists of a suite of tools designed to process, analyze, and visualize ChatGPT conversation data, with a specific focus on supporting neurodivergent quantitative self-analysis. The system extracts insights from ChatGPT conversation history, processes it into structured formats, and provides various visualization and analysis capabilities.
+
+The project is currently at the planning and early implementation stage, with core components developed and an extensive roadmap for enhanced functionality established.
+
+## Project Overview
+
+### Current Repository Structure
+
+```
+/chatgpt_data_processor/
+├── chatgpt_dashboard.py         # Web dashboard for exploration and visualization
+├── chatgpt_data_analyzer.py     # Data analysis tool with visualization capabilities
+├── chatgpt_full_text_indexer.py # Full-text search indexing tool
+├── chatgpt_processor.py         # Main data processing script
+├── chatgpt_summarizer.py        # Conversation summarization tool
+├── simple_chatgpt_explorer.py   # Simple search/exploration tool
+├── requirements.txt             # Project dependencies
+├── README.md                    # Project documentation
+├── README_dashboard.md          # Dashboard-specific documentation
+├── CHATGPT/                     # Directory containing source data
+├── explorer_html/               # Generated HTML for explorer
+├── static/                      # Static assets for web interfaces
+└── templates/                   # HTML templates for web interfaces
+```
+
+### Core Components and Status
+
+#### 1. Data Storage and Access
+- **Implemented**: SQLite database architecture (CHATGPT_files.db and dialogueEXP2.db)
+- **Implemented**: Basic data retrieval and search functions
+- **Planned**: Enhanced database schema for advanced metrics and pattern tracking
+
+#### 2. Data Processing Tools
+- **Implemented**: Basic conversation extraction from ChatGPT JSON exports
+- **Implemented**: Markdown conversion for Obsidian knowledge base integration
+- **Planned**: Enhanced metadata extraction for neurodivergent-specific markers
+
+#### 3. Search and Exploration
+- **Implemented**: Simple text-based search interface (simple_chatgpt_explorer.py)
+- **Implemented**: Full-text search indexing with SQLite FTS5 (chatgpt_full_text_indexer.py)
+- **Planned**: Semantic search using embeddings
+
+#### 4. Analysis and Visualization
+- **Implemented**: Basic conversation analysis (chatgpt_data_analyzer.py)
+- **Implemented**: Word cloud generation and basic statistics
+- **Implemented**: Interactive web dashboard (chatgpt_dashboard.py)
+- **Planned**: Advanced NLP analysis with topic modeling and sentiment analysis
+
+#### 5. Summarization
+- **Implemented**: Basic conversation summarization (chatgpt_summarizer.py)
+- **Implemented**: Multiple export formats (text, HTML, CSV, JSON)
+- **Planned**: Enhanced summarization with advanced NLP
+
+#### 6. External Notebooks
+- **Prototype**: ChatGPT JSON to Markdown converter (Untitled15.ipynb)
+- **Prototype**: ChatGPT JSON data loader and parser (Untitled16.ipynb)
+- **Prototype**: Advanced analysis with embeddings and clustering (Untitled20.ipynb)
+
+## Technical Infrastructure
+
+### Data Sources
+- ChatGPT conversation JSON exports (`conversations.json`)
+- SQLite databases:
+  - `CHATGPT_files.db`: Contains text files from conversations
+  - `dialogueEXP2.db`: Contains dialogue exchanges
+  - `chatgpt_search_index.db`: Full-text search index
+
+### Current Dependencies
+```
+pandas>=1.0.0
+matplotlib>=3.0.0
+seaborn>=0.11.0
+requests>=2.25.0
+numpy>=1.19.0
+scikit-learn>=0.24.0
+```
+
+### Planned Additional Dependencies
+```
+transformers>=4.15.0
+sentence-transformers>=2.2.0
+nltk>=3.6.0
+spacy>=3.2.0
+pytorch>=1.10.0
+plotly>=5.5.0
+dash>=2.0.0
+```
+
+## Development Roadmap
+
+The project has an extensive planned roadmap focused on creating neurodivergent-friendly quantitative self-analysis tools. Key planned features include:
+
+### 1. Enhanced Core Infrastructure
+- Unified JSON parser for ChatGPT's complex nested structure
+- Advanced metadata extraction
+- Flexible database schema for all metrics and patterns
+- Comprehensive NLP pipeline
+
+### 2. Pattern Recognition Systems
+- Interest constellation visualization
+- Cognitive state tracking
+- Emotional regulation insights
+- Communication pattern analysis
+
+### 3. Executive Function Tools
+- Task extraction and management
+- Pattern-based planning
+- Insight recycling
+- Executive function dashboard
+
+### 4. Multi-sensory Data Experience
+- Neural-style visualizations
+- Data sonification
+- Haptic feedback systems
+- Integrated multi-sensory experience
+
+### 5. Advanced Integration Features
+- Personal knowledge twin
+- Broader quantitative self integration
+- Advanced pattern library
+- System unification
+
+## User-Centered Design Focus
+
+This project is specifically designed for neurodivergent users doing quantitative self-analysis, with features focused on:
+
+1. **Pattern Recognition**: Enhanced visualization of temporal, topical, and interaction patterns
+2. **Cognitive Load Analysis**: Tracking complexity and focus patterns
+3. **Special Interest Tracking**: Visualizing evolution and connections between interests
+4. **Executive Function Support**: Tools for task extraction and planning
+5. **Multi-sensory Data Exploration**: Visual, auditory, and haptic data representations
+
+## Getting Started for New Developers
+
+### Initial Setup
+
+1. Clone the repository
+2. Install dependencies: `pip install -r requirements.txt`
+3. Familiarize yourself with the SQLite database structure
+4. Run the simple explorer: `python simple_chatgpt_explorer.py`
+
+### Development Environment
+
+- Python 3.8+ recommended
+- VSCode or similar IDE with Python support
+- SQLite browser for database inspection
+
+### Key Files to Review First
+
+1. `README.md` - Overview of the project
+2. `simple_chatgpt_explorer.py` - Simple but complete tool showing basic functionality
+3. `chatgpt_full_text_indexer.py` - Shows the search indexing approach
+4. Jupyter notebooks in the Downloads directory:
+   - `Untitled15.ipynb` - ChatGPT JSON to Markdown converter
+   - `Untitled16.ipynb` - JSON parsing examples
+   - `Untitled20.ipynb` - Advanced NLP analysis prototypes
+
+## Next Implementation Priorities
+
+1. **Core Infrastructure Enhancement**
+   - Integrate notebook code into the main project
+   - Enhance the database schema
+   - Set up the NLP pipeline
+
+2. **Improved Data Processing**
+   - Create unified JSON parser
+   - Implement enhanced metadata extraction
+   - Develop flexible data processing pipeline
+
+3. **Pattern Recognition Implementation**
+   - Implement interest constellation visualization
+   - Create cognitive state tracker
+   - Develop emotional regulation insights
+
+## Implementation Plan for Neurodivergent-Focused Features
+
+### Phase 1: Core Framework Enhancement (1-2 weeks)
+- Enhance database schema for emotional markers, topic classifications, and cognitive complexity metrics
+- Create unified parser for ChatGPT conversation data
+- Set up basic NLP pipeline for sentiment analysis and topic modeling
+
+### Phase 2: Pattern Recognition Systems (2-3 weeks)
+- Implement temporal pattern analysis
+- Build special interest tracker with visualization
+- Develop interaction pattern analysis
+
+### Phase 3: Executive Function Tools (2-3 weeks)
+- Create task extraction system
+- Implement pattern-based planning assistant
+- Build insight recycler
+
+### Phase 4: Multi-sensory Data Exploration (3-4 weeks)
+- Develop enhanced visualization framework
+- Create data sonification engine
+- Implement alternate access methods
+
+### Phase 5: Integration and Refinement (2-3 weeks)
+- Create system integration
+- Build neurodivergent-friendly documentation
+- Develop pattern library
+
+## Wildcard Features
+
+The project includes several creative "wildcard" ideas specifically designed for neurodivergent users:
+
+1. **Neural-Style Topic Maps**: Artistic visualization of conversation topics
+2. **Chronosynth**: Time-based visualization combining sound and color
+3. **Hyperfocus Detector**: Identify conversation patterns suggesting hyperfocus
+4. **Interest Gravity Wells**: Visualize special interests as attractors for conversation topics
+5. **Emotional Weather Report**: Visualization of emotional patterns with forecasting
+6. **Conceptual Leap Detector**: Identify moments of unusual conceptual connections
+7. **Social Battery Tracker**: Estimate social energy expenditure over time
+8. **Multi-sensory Data Explorer**: VR/AR interface for exploring data using multiple senses
+
+## Contribution Guidelines
+
+1. Follow the existing coding style and documentation patterns
+2. Add comprehensive docstrings and comments, especially for complex algorithms
+3. Create modular, reusable components
+4. Include appropriate error handling for neurodivergent-friendly feedback
+5. Design with accessibility and sensory considerations in mind
+
+## Contact Information
+
+For questions about project history or design decisions, please contact the project owner.
+
+---
+
+This report represents the current status as of March 15, 2025, and outlines the development plans for the ChatGPT Data Processor project.
+
+================
+File: import os.py
+================
+from sklearn.manifold import TSNE  # Using TSNE instead of UMAP for dimensionality reduction
+⋮----
+# Database paths
+DB_PATH = "dialogueEXP2.db"
+FILES_DB = "CHATGPT_files.db"
+⋮----
+def get_conversations_from_db()
+⋮----
+"""Extract conversations from the database"""
+conversations = []
+conversation_ids = []
+⋮----
+# Connect to dialogueEXP2.db
+⋮----
+conn = sqlite3.connect(DB_PATH)
+cursor = conn.cursor()
+⋮----
+# Query based on actual database schema
+⋮----
+# Also get conversations from CHATGPT_files.db
+⋮----
+conn = sqlite3.connect(FILES_DB)
+⋮----
+# Hugging Face Inference API configuration
+HF_API_KEY = ""  # Add your Hugging Face API key here
+HF_API_URL = "https://api-inference.huggingface.co/models/"
+⋮----
+# Model endpoints
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+SUMMARIZER_MODEL = "facebook/bart-large-cnn"
+SENTIMENT_MODEL = "nlptown/bert-base-multilingual-uncased-sentiment"
+NER_MODEL = "dbmdz/bert-large-cased-finetuned-conll03-english"
+⋮----
+def query_huggingface_api(model_name, payload, api_key=HF_API_KEY, max_retries=3, retry_delay=1)
+⋮----
+"""Send a request to the Hugging Face Inference API with retry logic"""
+headers = {"Authorization": f"Bearer {api_key}"}
+api_url = f"{HF_API_URL}{model_name}"
+⋮----
+response = requests.post(api_url, headers=headers, json=payload)
+⋮----
+# Check if the model is still loading
+⋮----
+retry_delay *= 2  # Exponential backoff
+⋮----
+# Check for other errors
+⋮----
+# Test API connection
+⋮----
+test_result = query_huggingface_api(SENTIMENT_MODEL, {"inputs": "Hello world"})
+⋮----
+# Extract conversations from database
+⋮----
+# Initialize lists for analysis results
+conversation_embeddings = []
+conversation_summaries = []
+sentiment_results = []
+named_entities = []
+⋮----
+# Process each conversation
+⋮----
+if i % 5 == 0:  # Update more frequently since API calls might be slower
+⋮----
+# Truncate text for API calls if too long
+text_for_summary = text[:1024] if len(text) > 1024 else text  # Limit text length for summarization
+text_for_analysis = text[:512] if len(text) > 512 else text  # Limit text length for other analyses
+⋮----
+# Generate embeddings via API
+⋮----
+embedding_result = query_huggingface_api(EMBEDDING_MODEL, {"inputs": text})
+⋮----
+# Fallback: Use random vector as placeholder
+⋮----
+random_embedding = np.random.rand(384)  # MiniLM-L6-v2 has 384 dimensions
+⋮----
+random_embedding = np.random.rand(384)
+⋮----
+# Add delay between API calls to avoid rate limiting
+⋮----
+# AI-Generated Summaries via API
+⋮----
+summary_result = query_huggingface_api(SUMMARIZER_MODEL, {
+⋮----
+# Fallback: Use first few sentences as summary
+fallback_summary = text_for_summary.split('. ')[0:2]
+⋮----
+# Add delay between API calls
+⋮----
+# Sentiment Analysis via API
+⋮----
+sentiment_result = query_huggingface_api(SENTIMENT_MODEL, {"inputs": text_for_analysis})
+⋮----
+# Named Entity Recognition via API
+⋮----
+ner_result = query_huggingface_api(NER_MODEL, {"inputs": text_for_analysis})
+⋮----
+# Extract entity words from the result
+entities = [entity.get('word', '') for entity in ner_result if 'word' in entity]
+⋮----
+# Add delay between batches of API calls
+⋮----
+# Create DataFrame with analysis results
+⋮----
+ai_analysis_df = pd.DataFrame({
+⋮----
+# Add embeddings to the DataFrame
+embedding_df = pd.DataFrame(conversation_embeddings, index=conversation_ids)
+⋮----
+# Reduce dimensions for visualization using t-SNE instead of UMAP (lighter computation)
+⋮----
+embedding_array = np.array(conversation_embeddings)
+# Handle potential NaN values
+embedding_array = np.nan_to_num(embedding_array)
+⋮----
+tsne = TSNE(n_components=2, random_state=42, perplexity=min(30, max(5, len(conversation_embeddings) // 10)))
+embedding_2d = tsne.fit_transform(embedding_array)
+⋮----
+# Simple clustering using KMeans from sklearn instead of HDBSCAN
+⋮----
+n_clusters = min(max(2, len(conversation_embeddings) // 10), 10)  # Between 2 and 10 clusters
+kmeans = KMeans(n_clusters=n_clusters, random_state=42)
+clusters = kmeans.fit_predict(embedding_2d)
+⋮----
+# Fallback: Create random 2D points and assign random clusters
+embedding_2d = np.random.rand(len(conversation_embeddings), 2)
+clusters = np.random.randint(0, 5, len(conversation_embeddings))
+⋮----
+# Save AI-powered analysis to CSV
+ai_analysis_folder = "./ai_analysis"
+⋮----
+ai_analysis_csv_path = os.path.join(ai_analysis_folder, "AI_Conversation_Insights.csv")
+⋮----
+# Visualize Clusters
+⋮----
+# Create a zip file with AI analysis
+ai_zip_file_path = "./ai_analysis.zip"
+⋮----
+# Try to display dataframe if tools module is available
+
+================
+File: README_dashboard.md
+================
+# ChatGPT Conversation Dashboard
+
+A web-based dashboard for exploring and analyzing your ChatGPT conversation data stored in SQLite databases.
+
+## Features
+
+- **Powerful Search**: Search through all your ChatGPT conversations across both database files
+- **Conversation Viewer**: Read full conversations with a clean, user-friendly interface
+- **Data Analytics**: 
+  - Visual word cloud showing the most common terms in your conversations
+  - Topic distribution chart based on conversation topics
+  - Statistics about your conversation history
+
+## How to Use
+
+1. **Start the Dashboard**:
+   ```
+   python chatgpt_dashboard.py
+   ```
+
+2. **Access the Dashboard**:
+   Open your web browser and go to: http://localhost:5000
+
+3. **Search for Content**:
+   - Enter keywords in the search box
+   - Click on search results to view the full conversation
+   - Search results include highlighted matches
+
+4. **View Analytics**:
+   - Click on the "Analytics" tab
+   - See conversation statistics
+   - Explore the word cloud of most common terms
+   - Review the topic distribution chart
+
+## Technical Details
+
+This dashboard connects to two SQLite databases:
+- `CHATGPT_files.db`: Contains text files from conversations
+- `dialogueEXP2.db`: Contains dialogue exchanges
+
+## Requirements
+
+- Python 3.x
+- Flask
+- Pandas
+- Matplotlib
+- Wordcloud
+- Bootstrap (loaded via CDN)
+- Chart.js (loaded via CDN)
+
+## Future Enhancements
+
+Possible enhancements for this dashboard:
+- Export functionality to download conversations
+- Topic clustering using NLP techniques
+- Sentiment analysis of conversations
+- Timeline visualization of conversation history
+- Custom tagging system for conversations
+
+================
+File: README.md
+================
+# ChatGPT Database Tools
+
+A collection of tools to explore, search, analyze, and summarize your ChatGPT conversations stored in SQLite databases. This toolkit lets you extract insights and find information from your conversation history.
+
+## Available Tools
+
+This toolkit provides several ways to work with your conversation databases, ranging from simple to advanced:
+
+### No-Dependencies Tools
+
+These tools work with just the Python standard library - no external packages needed:
+
+#### 1. Simple Explorer
+```
+python simple_chatgpt_explorer.py            # Terminal interface
+python simple_chatgpt_explorer.py --serve    # Web interface
+```
+A lightweight search tool to browse through conversations in both databases. Provides both a command-line interface and a simple web server.
+
+#### 2. Full-Text Indexer (New!)
+```
+python chatgpt_full_text_indexer.py          # Create index & interactive search
+python chatgpt_full_text_indexer.py --search "machine learning"  # Search for term
+python chatgpt_full_text_indexer.py --rebuild  # Rebuild index
+```
+Creates a powerful full-text search index using SQLite's FTS5 extension for lightning-fast searches. Supports advanced search syntax (prefix searches, proximity searches, etc.).
+
+#### 3. Conversation Summarizer
+```
+python chatgpt_summarizer.py                # Generate summaries (text format)
+python chatgpt_summarizer.py --export html  # Generate HTML report
+```
+Generates concise summaries of all conversations and supports multiple export formats (TXT, HTML, CSV, JSON).
+
+### Advanced Tools (Require Dependencies)
+
+These tools offer advanced visualizations and analytics but require additional Python packages:
+
+#### 4. Web Dashboard
+```
+python chatgpt_dashboard.py
+```
+An interactive web dashboard with search, visualization, and analytics features.
+*Requires:* Flask, pandas, matplotlib, wordcloud
+
+#### 5. Data Analyzer
+```
+python chatgpt_data_analyzer.py
+```
+Generate in-depth analysis and visualizations of your conversation patterns.
+*Requires:* pandas, matplotlib, numpy, wordcloud, nltk
+
+## Getting Started
+
+These tools work with two existing SQLite databases:
+- `CHATGPT_files.db`: Contains text files from conversations
+- `dialogueEXP2.db`: Contains dialogue exchanges
+
+To begin, try the no-dependency tools first:
+
+```bash
+# Quick searching
+python simple_chatgpt_explorer.py
+
+# Full-text indexing (much faster searches)
+python chatgpt_full_text_indexer.py
+
+# Generate conversation summaries
+python chatgpt_summarizer.py --export html
+```
+
+## Full-Text Search Features
+
+The full-text indexer provides powerful search capabilities:
+
+- **Basic searches**: Find words or phrases in your conversations
+- **Boolean operators**: Use AND, OR, NOT for complex queries
+- **Prefix searches**: Find words starting with a pattern (word*)
+- **Proximity searches**: Find words near each other (NEAR)
+- **Highlighting**: Matching terms are highlighted in results
+- **Ranking**: Results are sorted by relevance
+
+Examples:
+```
+# Search for conversations about machine learning
+python chatgpt_full_text_indexer.py --search "machine learning"
+
+# Find Python OR JavaScript discussions
+python chatgpt_full_text_indexer.py --search "python OR javascript"
+
+# Find AI discussions NOT related to Python
+python chatgpt_full_text_indexer.py --search "ai NOT python"
+
+# Find weather near forecast
+python chatgpt_full_text_indexer.py --search "NEAR(weather,forecast)"
+```
+
+## Troubleshooting
+
+If you encounter issues with the advanced tools, try:
+
+1. Install the required dependencies:
+   ```
+   pip install flask pandas matplotlib wordcloud nltk
+   ```
+
+2. If you still have issues, use the no-dependency tools which work with just the Python standard library.
+
+3. For `chatgpt_summarizer.py`, the NLTK dependency is optional - if not available, it will use a simpler summarization method.
+
+## Future Enhancements
+
+Possible future enhancements for this toolkit:
+- Topic modeling to categorize conversations
+- Sentiment analysis to track emotional tone
+- Timeline visualization of conversation history
+- Conversation export as PDF or ebook formats
+
+================
+File: requirements.txt
+================
+pandas>=1.0.0
+matplotlib>=3.0.0
+seaborn>=0.11.0
+requests>=2.25.0
+numpy>=1.19.0
+scikit-learn>=0.24.0
+
+================
+File: simple_chatgpt_explorer.py
+================
+#!/usr/bin/env python3
+"""
+Simple ChatGPT Database Explorer
+
+A lightweight tool to explore and search your ChatGPT conversations 
+without requiring additional dependencies beyond the Python standard library.
+
+Usage:
+    python simple_chatgpt_explorer.py [--serve]
+    
+    --serve    Start a simple HTTP server to browse conversations in a web browser
+"""
+⋮----
+# Constants
+HTML_DIR = 'explorer_html'
+PORT = 8000
+⋮----
+def get_db_connection(db_path)
+⋮----
+"""Create a database connection to the SQLite database"""
+conn = sqlite3.connect(db_path)
+⋮----
+def search_conversations(query, limit=100)
+⋮----
+"""Search conversations in both databases"""
+results = []
+⋮----
+# Search in CHATGPT_files.db
+⋮----
+conn = get_db_connection('CHATGPT_files.db')
+file_results = conn.execute(
+⋮----
+# Search in dialogueEXP2.db
+⋮----
+conn = get_db_connection('dialogueEXP2.db')
+dialogue_results = conn.execute(
+⋮----
+preview = row['content_preview']
+# Extract a title from the first line of content
+title = preview.split('\n')[0] if '\n' in preview else preview[:50] + '...'
+⋮----
+def get_conversation(source, id)
+⋮----
+"""Get a full conversation by ID and source"""
+⋮----
+result = conn.execute(
+⋮----
+content = result['user_ChatGPT_PAIR']
+title = content.split('\n')[0] if '\n' in content else content[:50] + '...'
+⋮----
+def count_conversations()
+⋮----
+"""Count the total number of conversations in both databases"""
+total_count = 0
+⋮----
+file_count = conn.execute("SELECT COUNT(*) as count FROM files").fetchone()['count']
+⋮----
+dialogue_count = conn.execute("SELECT COUNT(*) as count FROM dialogue").fetchone()['count']
+⋮----
+def create_index_html()
+⋮----
+"""Create the main HTML file for the web interface"""
+⋮----
+class ChatGPTExplorerHandler(SimpleHTTPRequestHandler)
+⋮----
+"""Custom HTTP request handler for the explorer"""
+⋮----
+def __init__(self, *args, **kwargs)
+⋮----
+def do_GET(self)
+⋮----
+"""Handle GET requests"""
+⋮----
+# Parse query parameter
+query = ''
+⋮----
+query_params = self.path.split('?', 1)[1]
+⋮----
+query = urllib.parse.unquote_plus(value)
+⋮----
+results = search_conversations(query)
+response = json.dumps({'results': results})
+⋮----
+# Parse query parameters
+source = ''
+id = ''
+⋮----
+source = urllib.parse.unquote_plus(value)
+⋮----
+id = value
+⋮----
+conversation = get_conversation(source, id)
+⋮----
+response = json.dumps({
+⋮----
+def interactive_mode()
+⋮----
+"""Run the explorer in interactive terminal mode"""
+⋮----
+total_conversations = count_conversations()
+⋮----
+choice = input("\nEnter your choice (1-3): ").strip()
+⋮----
+query = input("\nEnter search term: ").strip()
+⋮----
+view_choice = input("\nEnter number to view (or 0 to return to menu): ").strip()
+⋮----
+choice_num = int(view_choice)
+⋮----
+result = results[choice_num-1]
+conversation = get_conversation(result['source'], result['id'])
+⋮----
+source = input("\nEnter source (files/dialogue): ").strip().lower()
+⋮----
+id_str = input("Enter ID: ").strip()
+⋮----
+id_num = int(id_str)
+conversation = get_conversation(source, id_num)
+⋮----
+def web_mode()
+⋮----
+"""Run the explorer in web browser mode"""
+index_path = create_index_html()
+⋮----
+# Start the server in a separate thread
+server_address = ('', PORT)
+httpd = HTTPServer(server_address, ChatGPTExplorerHandler)
+⋮----
+server_thread = threading.Thread(target=httpd.serve_forever)
+⋮----
+# Open the browser
+⋮----
+# Keep the main thread alive until Ctrl+C
+⋮----
+def main()
+⋮----
+parser = argparse.ArgumentParser(description='Simple ChatGPT Database Explorer')
+⋮----
+args = parser.parse_args()
+
+
+
+================================================================
+End of Codebase
+================================================================

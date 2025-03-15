@@ -186,6 +186,12 @@ class DatabaseSchema:
             hyperfocus_indicators INTEGER NOT NULL DEFAULT 0,
             topic_shifts INTEGER NOT NULL DEFAULT 0,
             
+            -- Sensory processing indicators
+            sensory_descriptors_count INTEGER NOT NULL DEFAULT 0,
+            visual_descriptor_count INTEGER NOT NULL DEFAULT 0,
+            auditory_descriptor_count INTEGER NOT NULL DEFAULT 0,
+            tactile_descriptor_count INTEGER NOT NULL DEFAULT 0,
+            
             -- Emotional pattern metrics
             emotional_intensity REAL,
             uncertainty_markers INTEGER NOT NULL DEFAULT 0,
@@ -244,7 +250,10 @@ class DatabaseSchema:
             first_appearance TIMESTAMP,
             last_appearance TIMESTAMP,
             occurrence_count INTEGER NOT NULL DEFAULT 0,
-            related_topics TEXT  -- JSON array of related topic IDs
+            related_topics TEXT,  -- JSON array of related topic IDs
+            intensity_score REAL NOT NULL DEFAULT 1.0,
+            engagement_duration INTEGER, -- Total time spent on topic in seconds
+            context_switches INTEGER NOT NULL DEFAULT 0 -- Number of times returned to topic
         )
         ''')
     
@@ -364,6 +373,11 @@ class DatabaseSchema:
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_conv_id ON tasks(conversation_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_completed ON tasks(is_completed)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date)")
+        
+        # Add additional performance indices for new features
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_conversations_sensory ON conversations(sensory_descriptors_count)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_topics_intensity ON topics(intensity_score)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_messages_complexity ON messages(complexity)")
     
     def _create_fts_tables(self, cursor: sqlite3.Cursor) -> None:
         """Create FTS (Full-Text Search) virtual tables."""
@@ -525,6 +539,37 @@ class DatabaseSchema:
                 CURRENT_TIMESTAMP
             FROM dialogue
             ''')
+        
+        # Add sensory processing columns
+        cursor.execute("ALTER TABLE conversations ADD COLUMN sensory_descriptors_count INTEGER NOT NULL DEFAULT 0")
+        cursor.execute("ALTER TABLE conversations ADD COLUMN visual_descriptor_count INTEGER NOT NULL DEFAULT 0")
+        cursor.execute("ALTER TABLE conversations ADD COLUMN auditory_descriptor_count INTEGER NOT NULL DEFAULT 0")
+        cursor.execute("ALTER TABLE conversations ADD COLUMN tactile_descriptor_count INTEGER NOT NULL DEFAULT 0")
+        
+        # Add topic intensity metrics
+        cursor.execute("ALTER TABLE topics ADD COLUMN intensity_score REAL NOT NULL DEFAULT 1.0")
+        cursor.execute("ALTER TABLE topics ADD COLUMN engagement_duration INTEGER")
+        cursor.execute("ALTER TABLE topics ADD COLUMN context_switches INTEGER NOT NULL DEFAULT 0")
+        
+        self.logger.info("Successfully upgraded from original schema")
+    
+    def add_conversation_stats_table(self, cursor: sqlite3.Cursor) -> None:
+        """Add a table for aggregated conversation statistics over time."""
+        cursor.execute('''
+        CREATE TABLE IF NOT EXISTS conversation_stats (
+            id INTEGER PRIMARY KEY,
+            date DATE NOT NULL,
+            total_conversations INTEGER NOT NULL DEFAULT 0,
+            total_messages INTEGER NOT NULL DEFAULT 0,
+            avg_complexity REAL,
+            top_topics TEXT, -- JSON array of top topics for the day
+            hyperfocus_score REAL,
+            task_completion_rate REAL,
+            
+            UNIQUE(date)
+        )
+        ''')
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_conversation_stats_date ON conversation_stats(date)")
 
 
 def create_database(db_path: str) -> bool:

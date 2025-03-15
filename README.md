@@ -1,117 +1,73 @@
-# ChatGPT Database Tools
+# ChatGPT Data Processor
 
-A collection of tools to explore, search, analyze, and summarize your ChatGPT conversations stored in SQLite databases. This toolkit lets you extract insights and find information from your conversation history.
+A comprehensive toolkit for processing, analyzing, and visualizing ChatGPT conversation data.
 
-## Available Tools
+## 🌟 Features
 
-This toolkit provides several ways to work with your conversation databases, ranging from simple to advanced:
+- **Data Processing**: Extract and transform raw ChatGPT conversation data
+- **Analysis Tools**: Analyze conversation patterns and statistics
+- **Dashboard**: Interactive visualization of conversation data
+- **Search Capabilities**: Full-text search through conversations
+- **Summarization**: Generate summaries of conversation content
 
-### No-Dependencies Tools
+## 🚀 Getting Started
 
-These tools work with just the Python standard library - no external packages needed:
+### Prerequisites
 
-#### 1. Simple Explorer
+- Python 3.10 or higher
+- SQLite3
+- Required Python packages (see `requirements.txt`)
+
+### Installation
+
+1. Clone this repository:
+```bash
+git clone https://github.com/yourusername/chatgpt-data-processor.git
+cd chatgpt-data-processor
 ```
-python simple_chatgpt_explorer.py            # Terminal interface
-python simple_chatgpt_explorer.py --serve    # Web interface
-```
-A lightweight search tool to browse through conversations in both databases. Provides both a command-line interface and a simple web server.
 
-#### 2. Full-Text Indexer (New!)
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
 ```
-python chatgpt_full_text_indexer.py          # Create index & interactive search
-python chatgpt_full_text_indexer.py --search "machine learning"  # Search for term
-python chatgpt_full_text_indexer.py --rebuild  # Rebuild index
-```
-Creates a powerful full-text search index using SQLite's FTS5 extension for lightning-fast searches. Supports advanced search syntax (prefix searches, proximity searches, etc.).
 
-#### 3. Conversation Summarizer
-```
-python chatgpt_summarizer.py                # Generate summaries (text format)
-python chatgpt_summarizer.py --export html  # Generate HTML report
-```
-Generates concise summaries of all conversations and supports multiple export formats (TXT, HTML, CSV, JSON).
+### Usage
 
-### Advanced Tools (Require Dependencies)
-
-These tools offer advanced visualizations and analytics but require additional Python packages:
-
-#### 4. Web Dashboard
+#### Process Raw Data
+```bash
+python chatgpt_processor.py
 ```
+
+#### Run the Dashboard
+```bash
 python chatgpt_dashboard.py
 ```
-An interactive web dashboard with search, visualization, and analytics features.
-*Requires:* Flask, pandas, matplotlib, wordcloud
 
-#### 5. Data Analyzer
-```
-python chatgpt_data_analyzer.py
-```
-Generate in-depth analysis and visualizations of your conversation patterns.
-*Requires:* pandas, matplotlib, numpy, wordcloud, nltk
-
-## Getting Started
-
-These tools work with two existing SQLite databases:
-- `CHATGPT_files.db`: Contains text files from conversations
-- `dialogueEXP2.db`: Contains dialogue exchanges
-
-To begin, try the no-dependency tools first:
-
+#### Search Conversations
 ```bash
-# Quick searching
 python simple_chatgpt_explorer.py
-
-# Full-text indexing (much faster searches)
-python chatgpt_full_text_indexer.py
-
-# Generate conversation summaries
-python chatgpt_summarizer.py --export html
 ```
 
-## Full-Text Search Features
+## 📁 Project Structure
 
-The full-text indexer provides powerful search capabilities:
+- `core/`: Core functionality modules
+- `executive_function/`: High-level process management
+- `pattern_recognition/`: Analysis of conversation patterns
+- `templates/`: HTML templates for the web interface
+- `static/`: Static assets for the web interface
 
-- **Basic searches**: Find words or phrases in your conversations
-- **Boolean operators**: Use AND, OR, NOT for complex queries
-- **Prefix searches**: Find words starting with a pattern (word*)
-- **Proximity searches**: Find words near each other (NEAR)
-- **Highlighting**: Matching terms are highlighted in results
-- **Ranking**: Results are sorted by relevance
+## 📊 Dashboard
 
-Examples:
-```
-# Search for conversations about machine learning
-python chatgpt_full_text_indexer.py --search "machine learning"
+The dashboard provides interactive visualizations of your ChatGPT conversations. See `README_dashboard.md` for more details.
 
-# Find Python OR JavaScript discussions
-python chatgpt_full_text_indexer.py --search "python OR javascript"
+## 🛠 Development
 
-# Find AI discussions NOT related to Python
-python chatgpt_full_text_indexer.py --search "ai NOT python"
+See `DEVELOPER_HANDOVER.md` for detailed development guidelines.
 
-# Find weather near forecast
-python chatgpt_full_text_indexer.py --search "NEAR(weather,forecast)"
-```
+## 📄 License
 
-## Troubleshooting
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-If you encounter issues with the advanced tools, try:
+## 👥 Contributing
 
-1. Install the required dependencies:
-   ```
-   pip install flask pandas matplotlib wordcloud nltk
-   ```
-
-2. If you still have issues, use the no-dependency tools which work with just the Python standard library.
-
-3. For `chatgpt_summarizer.py`, the NLTK dependency is optional - if not available, it will use a simpler summarization method.
-
-## Future Enhancements
-
-Possible future enhancements for this toolkit:
-- Topic modeling to categorize conversations
-- Sentiment analysis to track emotional tone
-- Timeline visualization of conversation history
-- Conversation export as PDF or ebook formats
+Contributions are welcome! Please check out our [Contributing Guidelines](CONTRIBUTING.md).
