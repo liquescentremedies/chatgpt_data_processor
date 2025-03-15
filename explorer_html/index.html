@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT Database Explorer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        h1 {
+            margin: 0;
+            color: #333;
+        }
+        .search-container {
+            margin-bottom: 20px;
+        }
+        .search-box {
+            width: 70%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .search-button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .search-button:hover {
+            background-color: #45a049;
+        }
+        .main-content {
+            display: flex;
+            flex: 1;
+        }
+        .results-panel {
+            flex: 1;
+            margin-right: 20px;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+        .detail-panel {
+            flex: 2;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 70vh;
+            white-space: pre-wrap;
+        }
+        .result-item {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .result-item:hover {
+            background-color: #f9f9f9;
+        }
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .result-preview {
+            color: #666;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .highlight {
+            background-color: yellow;
+            font-weight: bold;
+        }
+        .detail-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .detail-content {
+            padding: 10px 0;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+            color: #666;
+        }
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ChatGPT Database Explorer</h1>
+            <p>Search and explore your ChatGPT conversations</p>
+        </header>
+        
+        <div class="search-container">
+            <input type="text" id="searchBox" class="search-box" placeholder="Enter search term...">
+            <button id="searchButton" class="search-button">Search</button>
+        </div>
+        
+        <div class="main-content">
+            <div class="results-panel" id="resultsPanel">
+                <p>Enter a search term above to find conversations.</p>
+            </div>
+            
+            <div class="detail-panel" id="detailPanel">
+                <div class="detail-title" id="detailTitle">No conversation selected</div>
+                <div class="detail-content" id="detailContent">
+                    Select a conversation from the search results to view its contents.
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Simple ChatGPT Database Explorer | Generated on 2025-03-11 06:07:58</p>
+        </footer>
+    </div>
+    
+    <script>
+        document.getElementById('searchButton').addEventListener('click', performSearch);
+        document.getElementById('searchBox').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        function performSearch() {
+            const searchTerm = document.getElementById('searchBox').value.trim();
+            if (!searchTerm) return;
+            
+            const resultsPanel = document.getElementById('resultsPanel');
+            resultsPanel.innerHTML = '<div class="loading">Searching...</div>';
+            
+            fetch(`/search?q=${encodeURIComponent(searchTerm)}`)
+                .then(response => response.json())
+                .then(data => {
+                    displayResults(data.results, searchTerm);
+                })
+                .catch(error => {
+                    resultsPanel.innerHTML = `<p>Error performing search: ${error}</p>`;
+                });
+        }
+        
+        function displayResults(results, searchTerm) {
+            const resultsPanel = document.getElementById('resultsPanel');
+            resultsPanel.innerHTML = '';
+            
+            if (results.length === 0) {
+                resultsPanel.innerHTML = '<p>No results found.</p>';
+                return;
+            }
+            
+            for (const result of results) {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.innerHTML = `
+                    <div class="result-title">${highlightText(result.title, searchTerm)}</div>
+                    <div class="result-preview">${highlightText(result.preview, searchTerm)}</div>
+                    <small>Source: ${result.source}, ID: ${result.id}</small>
+                `;
+                
+                resultItem.addEventListener('click', function() {
+                    loadConversation(result.source, result.id);
+                });
+                
+                resultsPanel.appendChild(resultItem);
+            }
+        }
+        
+        function loadConversation(source, id) {
+            const detailTitle = document.getElementById('detailTitle');
+            const detailContent = document.getElementById('detailContent');
+            
+            detailTitle.textContent = 'Loading...';
+            detailContent.textContent = '';
+            
+            fetch(`/conversation?source=${encodeURIComponent(source)}&id=${encodeURIComponent(id)}`)
+                .then(response => response.json())
+                .then(data => {
+                    detailTitle.textContent = data.title;
+                    detailContent.textContent = data.content;
+                })
+                .catch(error => {
+                    detailTitle.textContent = 'Error';
+                    detailContent.textContent = `Failed to load conversation: ${error}`;
+                });
+        }
+        
+        function highlightText(text, searchTerm) {
+            if (!searchTerm || !text) return text;
+            
+            // Simple case-insensitive replacement
+            const regex = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\]/g, '\$&'), 'gi');
+            return text.replace(regex, match => `<span class="highlight">${match}</span>`);
+        }
+    </script>
+</body>
+</html>
