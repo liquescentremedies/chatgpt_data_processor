@@ -15,7 +15,7 @@ The script has been set up with the following steps:
 
 ## Usage
 
-Git Vibe provides three main commands:
+Git Vibe provides four main commands:
 
 ### 1. Start a Vibe Session
 
@@ -55,6 +55,47 @@ git vibe done
 This command:
 - Marks the end of a focused work session
 - Cleans up the local Git config variables
+
+### 4. Prompt the AI Agent
+
+```bash
+git vibe prompt
+```
+
+This command generates a comprehensive prompt for AI assistants with the following structured sections:
+
+1. **Session Summary**
+   - Overview of the current vibe session
+   - Start time, duration, and focus area
+   - Number of commits and files changed
+
+2. **Commit Details**
+   - Chronological list of commits with categories
+   - File changes per commit
+   - Code snippets of significant changes
+
+3. **Technical Context**
+   - Languages and frameworks used
+   - Dependencies and environment information
+   - Project structure relevant to changes
+
+4. **Questions and Goals**
+   - Specific questions about the implementation
+   - Goals for the current development session
+   - Areas where assistance is needed
+
+Example usage:
+```bash
+# After making several commits in a vibe session
+git vibe prompt > ai-prompt.md
+
+# Review and edit the prompt if needed
+nano ai-prompt.md
+
+# Share with your AI assistant
+```
+
+The structured format helps AI assistants understand your work context and provide more relevant assistance.
 
 ## Testing
 
