@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """
-Simplified NLP Pipeline for ChatGPT Data Processor
+Enhanced NLP Pipeline for ChatGPT Data Processor
 
-This module provides basic NLP capabilities for analyzing ChatGPT conversations,
-focusing on features relevant to neurodivergent users.
+This module provides advanced NLP capabilities for analyzing ChatGPT conversations,
+focusing on features relevant to neurodivergent users, with added embedding support
+for semantic analysis and clustering.
 
-Key functions:
-- Topic extraction
+Key features:
+- Topic extraction with embedding support
 - Sentiment analysis
 - Cognitive pattern detection
 - Interest tracking
+- Conversation clustering
+- Semantic similarity analysis
 """
 
 import re
 import logging
-from typing import List, Dict, Any, Optional
+from typing import Dict, List, Any, Optional
 import json
 from collections import Counter
 import sqlite3
@@ -41,11 +44,17 @@ try:
 except ImportError:
     SKLEARN_AVAILABLE = False
 
+try:
+    from sentence_transformers import SentenceTransformer
+    SENTENCE_TRANSFORMERS_AVAILABLE = True
+except ImportError:
+    SENTENCE_TRANSFORMERS_AVAILABLE = False
+
 
 class SimplifiedNLPPipeline:
-    """A lightweight NLP pipeline for ChatGPT conversation analysis."""
+    """An enhanced NLP pipeline for ChatGPT conversation analysis with embedding support."""
     
-    def __init__(self, db_path: Optional[str] = None, log_level=logging.INFO):
+    def __init__(self, db_path: Optional[str] = None, embedding_model: str = 'all-MiniLM-L6-v2', log_level=logging.INFO):
         """Initialize the NLP pipeline."""
         self.db_path = db_path
         self.logger = logging.getLogger("nlp_pipeline")
@@ -68,6 +77,35 @@ class SimplifiedNLPPipeline:
                 nltk.data.find('corpora/stopwords')
             except LookupError:
                 self.logger.warning("NLTK stopwords not found. Some features may be limited.")
+        
+        # Initialize sentence transformer if available
+        self.embedding_model = None
+        if SENTENCE_TRANSFORMERS_AVAILABLE:
+            try:
+                self.embedding_model = SentenceTransformer(embedding_model)
+                self.logger.info("Initialized embedding model: " + embedding_model)
+            except Exception as e:
+                self.logger.warning("Failed to load embedding model: " + str(e))
+    
+    def generate_embedding(self, text: str) -> Optional[List[float]]:
+        """
+        Generate embedding vector for text using sentence-transformers.
+        
+        Args:
+            text: Text to generate embedding for
+            
+        Returns:
+            List of floats representing the embedding vector, or None if unavailable
+        """
+        if not self.embedding_model:
+            return None
+            
+        try:
+            embedding = self.embedding_model.encode(text)
+            return embedding.tolist()
+        except Exception as e:
+            self.logger.warning("Error generating embedding: " + str(e))
+            return None
     
     def analyze_conversation(self, conversation: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -87,7 +125,8 @@ class SimplifiedNLPPipeline:
             'sentiment': {},
             'cognitive_patterns': [],
             'special_interests': [],
-            'exec_function_markers': {}
+            'exec_function_markers': {},
+            'embeddings': {}
         }
         
         # Extract full text for analysis
@@ -96,19 +135,38 @@ class SimplifiedNLPPipeline:
             full_text = ' '.join([msg.get('text', '') for msg in conversation['messages']])
         
         if not full_text:
-            self.logger.warning(f"No text content found in conversation {results['id']}")
+            self.logger.warning("No text content found in conversation " + results['id'])
             return results
+            
+        # Generate embeddings for the full conversation
+        full_text_embedding = self.generate_embedding(full_text)
+        if full_text_embedding:
+            results['embeddings']['full_text'] = full_text_embedding
+            
+        # Generate embeddings for individual messages
+        if 'messages' in conversation:
+            message_embeddings = []
+            for msg in conversation['messages']:
+                text = msg.get('text', '')
+                if text:
+                    embedding = self.generate_embedding(text)
+                    if embedding:
+                        message_embeddings.append({
+                            'message_id': msg.get('id'),
+                            'embedding': embedding
+                        })
+            results['embeddings']['messages'] = message_embeddings
         
         # Extract topics
         results['topics'] = self.extract_topics(full_text)
         
-        # Basic sentiment analysis
+        # Enhanced sentiment analysis with emotion detection
         results['sentiment'] = self.analyze_sentiment(full_text)
         
         # Find cognitive patterns
-        results['cognitive_patterns'] = self.detect_cognitive_patterns(full_text, conversation.get('messages', []))
+        results['cognitive_patterns'] = self.detect_cognitive_patterns(full_text)
         
-        # Identify potential special interests
+        # Identify potential special interests with semantic similarity
         results['special_interests'] = self.identify_special_interests(conversation.get('messages', []))
         
         # Find executive function markers
@@ -118,336 +176,440 @@ class SimplifiedNLPPipeline:
     
     def extract_topics(self, text: str) -> List[Dict[str, Any]]:
         """
-        Extract main topics from text.
+        Extract main topics from text with embedding support.
         
         Args:
             text: Text to analyze
             
         Returns:
-            List of topic dictionaries with name and relevance
+            List of dictionaries containing topic information
         """
         topics = []
         
-        if NLTK_AVAILABLE and SKLEARN_AVAILABLE:
-            # Use TF-IDF for more advanced topic extraction
-            try:
-                stop_words = set(stopwords.words('english'))
-                tfidf = TfidfVectorizer(max_features=100, stop_words=stop_words)
+        if SENTENCE_TRANSFORMERS_AVAILABLE and self.embedding_model:
+            # Split text into sentences
+            sentences = sent_tokenize(text) if NLTK_AVAILABLE else text.split('.')
+            
+            # Generate embeddings for each sentence
+            embeddings = []
+            for sentence in sentences:
+                if len(sentence.strip()) > 0:
+                    embedding = self.generate_embedding(sentence)
+                    if embedding:
+                        embeddings.append(embedding)
+            
+            if embeddings and SKLEARN_AVAILABLE:
+                # Cluster sentences using DBSCAN
+                clustering = DBSCAN(eps=0.3, min_samples=2)
+                clusters = clustering.fit_predict(embeddings)
                 
-                # Split text into sentences
-                sentences = sent_tokenize(text)
-                if not sentences:
-                    return topics
-                
-                # Calculate TF-IDF
-                tfidf_matrix = tfidf.fit_transform(sentences)
-                feature_names = tfidf.get_feature_names_out()
-                
-                # Extract top terms
-                dense = tfidf_matrix.todense()
-                if NUMPY_AVAILABLE:
-                    dense_arr = np.array(dense)
-                    sums = dense_arr.sum(axis=0)
-                    top_indices = sums.argsort()[0, -10:]
-                    top_terms = [feature_names[i] for i in top_indices[0]]
+                # Extract topics from each cluster
+                for cluster_id in set(clusters):
+                    if cluster_id == -1:  # Skip noise points
+                        continue
+                        
+                    # Get sentences in this cluster
+                    cluster_sentences = [s for i, s in enumerate(sentences) if clusters[i] == cluster_id]
                     
-                    for term in top_terms:
-                        if len(term) > 3:  # Filter out very short terms
-                            topics.append({
-                                'name': term,
-                                'relevance': float(sums[0, top_indices[top_terms.index(term)]])
-                            })
-            except Exception as e:
-                self.logger.warning(f"Advanced topic extraction failed: {e}")
+                    # Use TF-IDF to find key terms in the cluster
+                    vectorizer = TfidfVectorizer(max_features=5)
+                    try:
+                        tfidf_matrix = vectorizer.fit_transform(cluster_sentences)
+                        feature_names = vectorizer.get_feature_names_out()
+                        
+                        # Get top terms
+                        importance = np.asarray(tfidf_matrix.sum(axis=0)).ravel()
+                        top_term_indices = importance.argsort()[-5:][::-1]
+                        top_terms = [feature_names[i] for i in top_term_indices]
+                        
+                        topics.append({
+                            'terms': top_terms,
+                            'sentences': cluster_sentences,
+                            'embedding': np.mean(embeddings, axis=0).tolist()
+                        })
+                    except Exception as e:
+                        self.logger.warning("Error extracting topics from cluster: " + str(e))
         
-        # Fallback to simple keyword extraction
+        # Fallback to basic topic extraction if no topics found
         if not topics:
             # Clean and tokenize text
             clean_text = re.sub(r'[^\w\s]', '', text.lower())
             words = clean_text.split()
             
-            # Remove common words
-            common_words = {'the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 
-                           'about', 'like', 'through', 'over', 'before', 'between', 'after',
-                           'since', 'without', 'under', 'within', 'along', 'following',
-                           'across', 'behind', 'beyond', 'plus', 'except', 'but', 'up',
-                           'out', 'around', 'down', 'off', 'above', 'near', 'and', 'or',
-                           'but', 'so', 'because', 'if', 'when', 'where', 'how', 'what',
-                           'who', 'whom', 'this', 'that', 'these', 'those', 'is', 'are',
-                           'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had',
-                           'do', 'does', 'did', 'can', 'could', 'will', 'would', 'shall',
-                           'should', 'may', 'might', 'must', 'user', 'chatgpt', 'i', 'you',
-                           'he', 'she', 'it', 'we', 'they', 'me', 'him', 'her', 'us', 'them'}
+            if NLTK_AVAILABLE:
+                # Use NLTK for better tokenization and stopword removal
+                try:
+                    words = word_tokenize(text.lower())
+                    stop_words = set(stopwords.words('english'))
+                    words = [w for w in words if w.isalnum() and w not in stop_words]
+                except Exception as e:
+                    self.logger.warning("Error in NLTK processing: " + str(e))
             
-            filtered_words = [word for word in words if word not in common_words and len(word) > 3]
-            
-            # Count word frequencies
-            word_counts = Counter(filtered_words)
+            # Get word frequencies
+            word_freq = Counter(words)
             
             # Extract top words as topics
-            for word, count in word_counts.most_common(5):
-                topics.append({
-                    'name': word,
-                    'relevance': count / len(filtered_words) if filtered_words else 0
-                })
+            top_words = word_freq.most_common(10)
+            topics = [{
+                'terms': [word],
+                'count': count,
+                'embedding': self.generate_embedding(word) if self.embedding_model else None
+            } for word, count in top_words]
         
         return topics
-    
+        
     def analyze_sentiment(self, text: str) -> Dict[str, Any]:
         """
-        Perform basic sentiment analysis.
+        Perform sentiment analysis with emotion detection and intensity scoring.
         
         Args:
             text: Text to analyze
             
         Returns:
-            Dictionary with sentiment metrics
+            Dictionary with sentiment metrics and emotion scores
         """
-        # Define simple emotion lexicons
-        positive_words = {'good', 'great', 'excellent', 'wonderful', 'amazing', 'fantastic',
-                         'happy', 'glad', 'positive', 'love', 'like', 'enjoy', 'excited',
-                         'impressive', 'beneficial', 'helpful', 'success', 'successful',
-                         'beautiful', 'best', 'better', 'wonderful', 'pleased', 'thank',
-                         'thanks', 'appreciated', 'well', 'perfect', 'clear', 'clearly'}
-        
-        negative_words = {'bad', 'terrible', 'awful', 'horrible', 'poor', 'negative',
-                         'sad', 'unhappy', 'hate', 'dislike', 'difficult', 'struggle',
-                         'problem', 'issue', 'trouble', 'fail', 'failure', 'wrong',
-                         'error', 'mistake', 'concern', 'concerned', 'sorry', 'unfortunate',
-                         'unfortunately', 'confusing', 'confused', 'frustrating', 'frustrated'}
-        
-        uncertainty_words = {'maybe', 'perhaps', 'possibly', 'probably', 'might', 'may',
-                           'could', 'uncertain', 'unclear', 'unknown', 'wonder', 'question',
-                           'doubtful', 'doubt', 'unsure', 'guess', 'guessing', 'sometimes',
-                           'somewhat', 'somehow', 'not sure', 'not certain', 'confused'}
-        
-        certainty_words = {'certainly', 'definitely', 'absolutely', 'surely', 'clearly',
-                          'obviously', 'undoubtedly', 'unquestionably', 'indeed', 'always',
-                          'never', 'must', 'will', 'certain', 'sure', 'positive', 'confident',
-                          'know', 'known', 'proven', 'fact', 'factual', 'guaranteed'}
-        
-        # Clean and tokenize text
-        clean_text = re.sub(r'[^\w\s]', '', text.lower())
-        words = clean_text.split()
-        
-        # Count sentiment words
-        pos_count = sum(1 for word in words if word in positive_words)
-        neg_count = sum(1 for word in words if word in negative_words)
-        uncertainty_count = sum(1 for word in words if word in uncertainty_words)
-        certainty_count = sum(1 for word in words if word in certainty_words)
-        
-        # Calculate sentiment scores
-        total_words = len(words) if words else 1  # Avoid division by zero
-        
-        return {
-            'positive_score': pos_count / total_words,
-            'negative_score': neg_count / total_words,
-            'uncertainty_score': uncertainty_count / total_words,
-            'certainty_score': certainty_count / total_words,
-            'overall_sentiment': (pos_count - neg_count) / total_words,
-            'emotional_intensity': (pos_count + neg_count) / total_words
+        # Define emotion lexicons with weights
+        emotions = {
+            'joy': {'happy': 1.0, 'glad': 0.8, 'excited': 0.9, 'delighted': 1.0, 'pleased': 0.7},
+            'interest': {'curious': 0.8, 'fascinated': 1.0, 'intrigued': 0.9, 'engaged': 0.7},
+            'anxiety': {'worried': 0.8, 'anxious': 1.0, 'nervous': 0.9, 'uneasy': 0.7},
+            'frustration': {'frustrated': 1.0, 'annoyed': 0.8, 'irritated': 0.9, 'upset': 0.7},
+            'confusion': {'confused': 1.0, 'unclear': 0.7, 'unsure': 0.8, 'puzzled': 0.9},
+            'certainty': {'certain': 1.0, 'sure': 0.8, 'confident': 0.9, 'definite': 1.0}
         }
-    
-    def detect_cognitive_patterns(self, text: str, messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        
+        # Initialize scores
+        sentiment_scores = {
+            'emotions': {emotion: 0.0 for emotion in emotions},
+            'overall_sentiment': 0.0,
+            'emotional_intensity': 0.0,
+            'sentence_scores': []
+        }
+        
+        # Split into sentences for more granular analysis
+        sentences = sent_tokenize(text) if NLTK_AVAILABLE else text.split('.')
+        
+        for sentence in sentences:
+            sentence = sentence.strip().lower()
+            if not sentence:
+                continue
+                
+            # Initialize sentence scores
+            sentence_scores = {emotion: 0.0 for emotion in emotions}
+            
+            # Generate sentence embedding if available
+            sentence_embedding = None
+            if self.embedding_model:
+                sentence_embedding = self.generate_embedding(sentence)
+            
+            # Score each emotion
+            for emotion, words in emotions.items():
+                for word, weight in words.items():
+                    if word in sentence:
+                        sentence_scores[emotion] += weight
+                        
+                        # Boost score if word appears multiple times
+                        count = len(re.findall(r'\b' + re.escape(word) + r'\b', sentence))
+                        if count > 1:
+                            sentence_scores[emotion] += 0.2 * (count - 1)
+            
+            # Calculate sentence-level metrics
+            max_emotion = max(sentence_scores.items(), key=lambda x: x[1])
+            sentence_intensity = sum(sentence_scores.values())
+            
+            # Store sentence-level analysis
+            sentiment_scores['sentence_scores'].append({
+                'text': sentence,
+                'dominant_emotion': max_emotion[0],
+                'emotion_scores': sentence_scores,
+                'intensity': sentence_intensity,
+                'embedding': sentence_embedding
+            })
+            
+            # Update overall scores
+            for emotion, score in sentence_scores.items():
+                sentiment_scores['emotions'][emotion] += score
+        
+        # Normalize emotion scores by sentence count
+        num_sentences = len(sentiment_scores['sentence_scores'])
+        if num_sentences > 0:
+            for emotion in sentiment_scores['emotions']:
+                sentiment_scores['emotions'][emotion] /= num_sentences
+        
+        # Calculate overall sentiment (-1 to 1 scale)
+        positive_emotions = ['joy', 'interest', 'certainty']
+        negative_emotions = ['anxiety', 'frustration', 'confusion']
+        
+        positive_score = sum(sentiment_scores['emotions'][e] for e in positive_emotions)
+        negative_score = sum(sentiment_scores['emotions'][e] for e in negative_emotions)
+        
+        sentiment_scores['overall_sentiment'] = (positive_score - negative_score) / (positive_score + negative_score + 1e-6)
+        sentiment_scores['emotional_intensity'] = (positive_score + negative_score) / len(emotions)
+        
+        return sentiment_scores
+        
+    def detect_cognitive_patterns(self, text: str) -> List[Dict[str, Any]]:
         """
-        Detect patterns that may indicate different cognitive states.
+        Detect cognitive patterns in text with embedding support.
         
         Args:
-            text: Full conversation text
-            messages: List of message dictionaries
+            text: Text to analyze
             
         Returns:
-            List of detected cognitive patterns
+            List of dictionaries containing pattern information
         """
         patterns = []
         
-        # Check for hyperfocus indicators
-        if messages:
-            # Find messages with high complexity or detail
-            detailed_messages = []
-            for msg in messages:
-                if msg.get('role') == 'user':
-                    msg_text = msg.get('text', '')
-                    
-                    # Check message length (longer messages may indicate hyperfocus)
-                    if len(msg_text) > 300:
-                        # Check for detailed explanations
-                        if re.search(r'(step[- ]by[- ]step|detailed|specific|exactly how|precisely)', msg_text, re.IGNORECASE):
-                            detailed_messages.append(msg)
+        # Split text into sentences
+        sentences = sent_tokenize(text) if NLTK_AVAILABLE else text.split('.')
+        
+        # Patterns to look for (with example indicators)
+        pattern_indicators = {
+            'detailed_focus': r'\b(specifically|in detail|precisely|exactly)\b',
+            'pattern_recognition': r'\b(pattern|similar to|reminds me of|like)\b',
+            'systematic_thinking': r'\b(system|process|steps|procedure)\b',
+            'abstract_thinking': r'\b(concept|theory|principle|abstract)\b',
+            'sensory_references': r'\b(feel|sound|look|taste|smell)\b'
+        }
+        
+        for pattern_type, pattern in pattern_indicators.items():
+            matches = []
+            for sentence in sentences:
+                if re.search(pattern, sentence, re.I):
+                    matches.append(sentence)
             
-            if len(detailed_messages) >= 2:
-                patterns.append({
-                    'type': 'hyperfocus',
-                    'indicators': len(detailed_messages),
-                    'confidence': 0.7 if len(detailed_messages) > 3 else 0.5
-                })
-        
-        # Check for context switching
-        topic_shifts = 0
-        previous_topic = None
-        
-        for msg in messages:
-            if msg.get('role') == 'user':
-                msg_text = msg.get('text', '')
-                # Extract simple topic by looking at first sentence
-                sentences = msg_text.split('.')
-                if sentences:
-                    current_topic = sentences[0][:50]
-                    
-                    # Check if this appears to be a topic shift
-                    if previous_topic and not self._text_similarity(previous_topic, current_topic):
-                        topic_shifts += 1
-                    
-                    previous_topic = current_topic
-        
-        if topic_shifts > 1:
-            patterns.append({
-                'type': 'topic_shifting',
-                'indicators': topic_shifts,
-                'confidence': min(0.5 + (topic_shifts / 10), 0.9)
-            })
-        
-        # Check for perfectionism indicators
-        perfectionism_markers = re.findall(r'(perfect|exact|precise|correct|right way|best practice|optimal|ideal|flawless)', text, re.IGNORECASE)
-        if len(perfectionism_markers) > 3:
-            patterns.append({
-                'type': 'perfectionism',
-                'indicators': len(perfectionism_markers),
-                'confidence': min(0.4 + (len(perfectionism_markers) / 20), 0.8)
-            })
+            if matches:
+                pattern_info = {
+                    'type': pattern_type,
+                    'instances': matches,
+                    'count': len(matches)
+                }
+                
+                # Generate embedding for the pattern instances
+                if self.embedding_model:
+                    pattern_text = ' '.join(matches)
+                    pattern_info['embedding'] = self.generate_embedding(pattern_text)
+                
+                patterns.append(pattern_info)
         
         return patterns
     
     def identify_special_interests(self, messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
-        Identify potential special interests based on message patterns.
+        Identify potential special interests with semantic similarity.
         
         Args:
             messages: List of message dictionaries
             
         Returns:
-            List of potential special interests
+            List of dictionaries containing special interest information
         """
-        if not messages:
-            return []
-        
-        # Extract all user messages
-        user_texts = [msg.get('text', '') for msg in messages if msg.get('role') == 'user']
-        if not user_texts:
-            return []
-        
-        # Combine all user text
-        combined_text = ' '.join(user_texts)
-        
-        # Extract topics using the extract_topics method
-        all_topics = self.extract_topics(combined_text)
-        
-        # Filter to find recurring topics that may indicate special interests
         special_interests = []
         
-        for topic in all_topics:
-            # Count occurrences in individual messages
-            topic_name = topic['name']
-            occurrences = sum(1 for text in user_texts if topic_name in text.lower())
+        # Extract user messages
+        user_texts = [msg.get('text', '') for msg in messages if msg.get('role') == 'user']
+        if not user_texts:
+            return special_interests
             
-            # If a topic appears in multiple messages, it might be a special interest
-            if occurrences >= 2:
-                special_interests.append({
-                    'name': topic_name,
-                    'occurrences': occurrences,
-                    'relevance': topic['relevance'],
-                    'confidence': min(0.3 + (occurrences / 10), 0.9)
-                })
+        # Get topics from all messages
+        all_topics = []
+        for text in user_texts:
+            topics = self.extract_topics(text)
+            all_topics.extend(topics)
         
-        return sorted(special_interests, key=lambda x: x['occurrences'], reverse=True)[:3]
+        # Group similar topics using embeddings
+        if self.embedding_model:
+            topic_groups = {}
+            
+            for topic in all_topics:
+                topic_text = ' '.join(topic['terms'])
+                topic_embedding = topic.get('embedding') or self.generate_embedding(topic_text)
+                
+                if topic_embedding:
+                    # Find similar topic group
+                    matched_group = None
+                    for group_id, group in topic_groups.items():
+                        group_embedding = group['embedding']
+                        similarity = np.dot(topic_embedding, group_embedding) / (
+                            np.linalg.norm(topic_embedding) * np.linalg.norm(group_embedding)
+                        )
+                        
+                        if similarity > 0.8:  # High similarity threshold
+                            matched_group = group_id
+                            break
+                    
+                    if matched_group:
+                        # Add to existing group
+                        group = topic_groups[matched_group]
+                        group['terms'].extend(topic['terms'])
+                        group['count'] += topic.get('count', 1)
+                        group['messages'].append(topic_text)
+                    else:
+                        # Create new group
+                        group_id = len(topic_groups)
+                        topic_groups[group_id] = {
+                            'terms': topic['terms'],
+                            'embedding': topic_embedding,
+                            'count': topic.get('count', 1),
+                            'messages': [topic_text]
+                        }
+            
+            # Convert groups to special interests
+            for group in topic_groups.values():
+                if len(group['messages']) >= 2:  # Topic appears in multiple messages
+                    special_interests.append({
+                        'terms': list(set(group['terms'])),
+                        'occurrences': len(group['messages']),
+                        'relevance': group['count'],
+                        'confidence': min(0.3 + (len(group['messages']) / 10), 0.9),
+                        'embedding': group['embedding']
+                    })
+        else:
+            # Fallback to basic frequency-based detection
+            for topic in all_topics:
+                topic_terms = topic['terms']
+                occurrences = sum(1 for text in user_texts if any(term in text.lower() for term in topic_terms))
+                
+                if occurrences >= 2:
+                    special_interests.append({
+                        'terms': topic_terms,
+                        'occurrences': occurrences,
+                        'relevance': topic.get('count', 0),
+                        'confidence': min(0.3 + (occurrences / 10), 0.9)
+                    })
+        
+        return special_interests
     
     def detect_executive_function_markers(self, text: str) -> Dict[str, Any]:
         """
-        Detect markers related to executive function.
+        Detect markers related to executive function with semantic understanding.
         
         Args:
             text: Text to analyze
             
         Returns:
-            Dictionary with executive function markers
+            Dictionary with executive function metrics
         """
-        # Initialize results
-        results = {
-            'task_markers': 0,
-            'planning_markers': 0,
-            'organization_markers': 0,
-            'time_management_markers': 0,
-            'working_memory_markers': 0,
-            'potential_tasks': []
+        markers = {
+            'planning': {
+                'patterns': [
+                    r'\b(plan|schedule|organize|arrange|prepare|strategy)\b',
+                    r'\b(first|then|next|after|before|finally)\b',
+                    r'\b(step[s]?|phase[s]?|stage[s]?)\b'
+                ],
+                'score': 0.0,
+                'examples': []
+            },
+            'task_management': {
+                'patterns': [
+                    r'\b(task|todo|to-do|checklist|deadline)\b',
+                    r'\b(priority|prioritize|important|urgent)\b',
+                    r'\b(complete|finish|done|accomplish)\b'
+                ],
+                'score': 0.0,
+                'examples': []
+            },
+            'time_awareness': {
+                'patterns': [
+                    r'\b(time|duration|schedule|when)\b',
+                    r'\b(minute[s]?|hour[s]?|day[s]?|week[s]?)\b',
+                    r'\b(early|late|on time|delay)\b'
+                ],
+                'score': 0.0,
+                'examples': []
+            },
+            'working_memory': {
+                'patterns': [
+                    r'\b(remember|recall|forget|memory)\b',
+                    r'\b(keep in mind|note|remind)\b',
+                    r'\b(previous|earlier|before|last time)\b'
+                ],
+                'score': 0.0,
+                'examples': []
+            },
+            'organization': {
+                'patterns': [
+                    r'\b(organize|structure|system|method)\b',
+                    r'\b(folder|file|category|group)\b',
+                    r'\b(sort|arrange|order|classify)\b'
+                ],
+                'score': 0.0,
+                'examples': []
+            },
+            'emotional_regulation': {
+                'patterns': [
+                    r'\b(feel|emotion|mood|stress)\b',
+                    r'\b(overwhelm|anxiety|frustrat|calm)\b',
+                    r'\b(cope|handle|manage|deal with)\b'
+                ],
+                'score': 0.0,
+                'examples': []
+            }
         }
         
-        # Look for task-related markers
-        task_patterns = [
-            r'\bneed to\b.*?\b(do|complete|finish|start|begin)\b',
-            r'\bshould\b.*?\b(do|complete|finish|start|begin)\b',
-            r'\bhave to\b.*?\b(do|complete|finish|start|begin)\b',
-            r'\btask[s]?\b',
-            r'\bto-do\b',
-            r'\bremind (me|you) to\b'
-        ]
+        # Split into sentences for context
+        sentences = sent_tokenize(text) if NLTK_AVAILABLE else text.split('.')
         
-        for pattern in task_patterns:
-            matches = re.findall(pattern, text, re.IGNORECASE)
-            results['task_markers'] += len(matches)
-        
-        # Extract potential tasks
-        task_sentences = []
-        sentences = re.split(r'[.!?]+', text)
-        
+        # Analyze each sentence
         for sentence in sentences:
-            if any(re.search(pattern, sentence, re.IGNORECASE) for pattern in task_patterns):
-                # Clean up the sentence
-                clean_sentence = sentence.strip()
-                if clean_sentence:
-                    task_sentences.append(clean_sentence)
+            sentence = sentence.strip()
+            if not sentence:
+                continue
+            
+            # Generate sentence embedding if available
+            sentence_embedding = None
+            if self.embedding_model:
+                sentence_embedding = self.generate_embedding(sentence)
+            
+            # Check each marker category
+            for category, data in markers.items():
+                for pattern in data['patterns']:
+                    matches = re.finditer(pattern, sentence, re.IGNORECASE)
+                    for match in matches:
+                        # Increase score
+                        markers[category]['score'] += 1.0
+                        
+                        # Store example with context
+                        example = {
+                            'text': sentence,
+                            'matched_term': match.group(),
+                            'embedding': sentence_embedding
+                        }
+                        markers[category]['examples'].append(example)
         
-        results['potential_tasks'] = task_sentences[:5]  # Limit to top 5 tasks
+        # Normalize scores and prepare results
+        results = {
+            'overall_score': 0.0,
+            'categories': {},
+            'summary': {
+                'strengths': [],
+                'challenges': []
+            }
+        }
         
-        # Check for planning markers
-        planning_patterns = [
-            r'\bplan[s]?\b', r'\bschedule[s]?\b', r'\bstrategy\b', r'\bstep[s]?\b',
-            r'\bprocedure[s]?\b', r'\bmethod[s]?\b', r'\bapproach\b', r'\bsystem\b'
-        ]
+        # Process each category
+        max_score = max(data['score'] for data in markers.values()) or 1.0
+        for category, data in markers.items():
+            # Normalize score to 0-1 range
+            normalized_score = data['score'] / max_score
+            
+            # Store category results
+            results['categories'][category] = {
+                'score': normalized_score,
+                'examples': data['examples'][:3]  # Store top 3 examples
+            }
+            
+            # Update overall score
+            results['overall_score'] += normalized_score
+            
+            # Identify strengths and challenges
+            if normalized_score > 0.7:
+                results['summary']['strengths'].append(category)
+            elif normalized_score < 0.3 and data['score'] > 0:
+                results['summary']['challenges'].append(category)
         
-        for pattern in planning_patterns:
-            matches = re.findall(pattern, text, re.IGNORECASE)
-            results['planning_markers'] += len(matches)
-        
-        # Check for organization markers
-        org_patterns = [
-            r'\borg[a]?ni[z|s]e\b', r'\bstructure\b', r'\barrang[e]?\b', r'\border\b',
-            r'\bcategori[z|s]e\b', r'\bsort\b', r'\bgroup\b', r'\bclassify\b'
-        ]
-        
-        for pattern in org_patterns:
-            matches = re.findall(pattern, text, re.IGNORECASE)
-            results['organization_markers'] += len(matches)
-        
-        # Check for time management markers
-        time_patterns = [
-            r'\btime\b', r'\bschedule\b', r'\bdeadline\b', r'\bdue\b', r'\bdate\b',
-            r'\bday[s]?\b', r'\bweek[s]?\b', r'\bmonth[s]?\b', r'\byear[s]?\b',
-            r'\bhour[s]?\b', r'\bminute[s]?\b', r'\bsecond[s]?\b'
-        ]
-        
-        for pattern in time_patterns:
-            matches = re.findall(pattern, text, re.IGNORECASE)
-            results['time_management_markers'] += len(matches)
-        
-        # Check for working memory markers
-        memory_patterns = [
-            r'\bremember\b', r'\bforget\b', r'\bmemory\b', r'\brecall\b', r'\bremind\b',
-            r'\bkeep in mind\b', r'\bdon\'t forget\b', r'\bmake sure\b'
-        ]
-        
-        for pattern in memory_patterns:
-            matches = re.findall(pattern, text, re.IGNORECASE)
-            results['working_memory_markers'] += len(matches)
+        # Normalize overall score
+        results['overall_score'] /= len(markers)
         
         return results
     
@@ -527,7 +689,7 @@ class SimplifiedNLPPipeline:
             # Save topics
             for topic in analysis_results.get('topics', []):
                 # Check if topic exists
-                cursor.execute("SELECT id FROM topics WHERE name = ?", (topic['name'],))
+                cursor.execute("SELECT id FROM topics WHERE name = ?", (topic['terms'][0],))
                 result = cursor.fetchone()
                 
                 if result:
@@ -544,7 +706,7 @@ class SimplifiedNLPPipeline:
                     cursor.execute("""
                         INSERT INTO topics (name, first_appearance, last_appearance, occurrence_count)
                         VALUES (?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
-                    """, (topic['name'],))
+                    """, (topic['terms'][0],))
                     topic_id = cursor.lastrowid
                 
                 # Link topic to conversation
@@ -552,12 +714,12 @@ class SimplifiedNLPPipeline:
                     INSERT OR REPLACE INTO conversation_topics 
                     (conversation_id, topic_id, relevance_score)
                     VALUES (?, ?, ?)
-                """, (conversation_id, topic_id, topic.get('relevance', 0.5)))
+                """, (conversation_id, topic_id, topic.get('count', 0.5)))
             
             # Save special interests
             for interest in analysis_results.get('special_interests', []):
                 # Check if topic exists
-                cursor.execute("SELECT id FROM topics WHERE name = ?", (interest['name'],))
+                cursor.execute("SELECT id FROM topics WHERE name = ?", (interest['terms'][0],))
                 result = cursor.fetchone()
                 
                 if result:
@@ -576,7 +738,7 @@ class SimplifiedNLPPipeline:
                         INSERT INTO topics 
                         (name, is_special_interest, first_appearance, last_appearance, occurrence_count)
                         VALUES (?, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)
-                    """, (interest['name'], interest.get('occurrences', 1)))
+                    """, (interest['terms'][0], interest.get('occurrences', 1)))
             
             # Save potential tasks
             for task_text in analysis_results.get('exec_function_markers', {}).get('potential_tasks', []):
@@ -590,7 +752,7 @@ class SimplifiedNLPPipeline:
             return True
             
         except Exception as e:
-            self.logger.error(f"Error saving analysis results to database: {e}")
+            self.logger.error("Error saving analysis results to database: " + str(e))
             if conn:
                 conn.rollback()
                 conn.close()
@@ -635,7 +797,7 @@ def main():
         with open(args.input_file, 'r', encoding='utf-8') as f:
             conversation = json.load(f)
     except Exception as e:
-        print(f"Error loading conversation data: {e}")
+        print("Error loading conversation data: " + str(e))
         return 1
     
     # Create pipeline and analyze conversation
@@ -648,9 +810,9 @@ def main():
     # Save to database if specified
     if args.db and 'id' in conversation:
         if pipeline.save_to_database(conversation['id'], results):
-            print(f"Analysis results saved to database: {args.db}")
+            print("Analysis results saved to database: " + args.db)
         else:
-            print(f"Failed to save analysis results to database")
+            print("Failed to save analysis results to database")
     
     return 0
 
