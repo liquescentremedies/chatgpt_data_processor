@@ -260,8 +260,8 @@ def export_to_csv(summaries):
         # Write data
         for i, summary in enumerate(summaries):
             # Escape commas and quotes in text fields
-            title = f'"{summary["title"].replace('"', '""')}"'
-            summary_text = f'"{summary["summary"].replace('"', '""')}"'
+            title = '"' + summary["title"].replace('"', '""') + '"'
+            summary_text = '"' + summary["summary"].replace('"', '""') + '"'
             
             f.write(f"{i+1},{summary['source']},{summary['source_id']},{title},{summary_text},{summary['word_count']},{summary['timestamp']}\n")
     
