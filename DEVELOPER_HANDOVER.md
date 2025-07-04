@@ -31,11 +31,11 @@ The project is currently at the planning and early implementation stage, with co
 │   ├── pattern_analyzer.py      # Pattern analysis for neurodivergent metrics
 │   ├── data_processor.py        # Data processing pipeline
 │   └── visualization.py         # Visualization utilities
-└── tests/                       # Test directory
+└── tests/                       # Unit tests
     ├── __init__.py
     ├── test_database_schema.py
-    ├── test_pattern_analyzer.py
-    └── sample_data/             # Test data
+    ├── test_json_parser.py
+    └── test_pattern_analyzer.py
 ```
 
 ### Core Components and Status
@@ -206,7 +206,7 @@ This project is specifically designed for neurodivergent users doing quantitativ
 - Enhance database schema for emotional markers, topic classifications, and cognitive complexity metrics
 - Create unified parser for ChatGPT conversation data
 - Set up basic NLP pipeline for sentiment analysis and topic modeling
-- Implement unit tests for core functionality
+- Initial unit tests for core functionality are included
 
 ### Phase 2: Pattern Recognition Systems (2-3 weeks)
 - Implement temporal pattern analysis with interactive timeline visualization

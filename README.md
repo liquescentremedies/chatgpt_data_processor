@@ -99,6 +99,10 @@ chatgpt-data-processor/
 │   ├── pipeline/            # Processing pipeline
 │   ├── analyzer/            # Pattern analysis
 │   └── utils.py             # Utility functions
+├── tests/                   # Unit tests for core modules
+│   ├── test_database_schema.py
+│   ├── test_json_parser.py
+│   └── test_pattern_analyzer.py
 ├── docs/                    # Documentation
 ├── scripts/                 # Helper scripts
 ├── ui/                      # Web interface
@@ -132,7 +136,7 @@ max_tokens = 512
 pip install -r requirements.txt
 ```
 
-2. Run tests:
+2. Run tests (located in the `tests/` directory):
 ```bash
 pytest
 ```
