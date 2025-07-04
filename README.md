@@ -96,14 +96,13 @@ python main.py export report.html --format html
 ```
 chatgpt-data-processor/
 ├── core/                     # Core functionality
-│   ├── pipeline/            # Processing pipeline
-│   ├── analyzer/            # Pattern analysis
-│   └── utils.py             # Utility functions
-├── docs/                    # Documentation
-├── scripts/                 # Helper scripts
-├── ui/                      # Web interface
-├── main.py                  # Main entry point
-└── requirements.txt         # Dependencies
+│   ├── pipeline/             # Processing pipeline
+│   ├── analyzer/             # Pattern analysis
+│   └── utils/                # Helper utilities
+├── explorer_html/            # Sample HTML output
+├── templates/                # HTML templates
+├── main.py                   # Main entry point
+└── requirements.txt          # Dependencies
 ```
 
 ## Configuration
