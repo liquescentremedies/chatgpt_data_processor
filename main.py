@@ -9,6 +9,10 @@ import logging
 import sys
 from pathlib import Path
 from typing import Optional, List
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 from core.utils import setup_logging, ConfigManager
 from core.pipeline.processor import ChatGPTProcessor

@@ -50,6 +50,12 @@ try:
 except ImportError:
     SENTENCE_TRANSFORMERS_AVAILABLE = False
 
+try:
+    import google.generativeai as genai
+    GOOGLE_GENAI_AVAILABLE = True
+except ImportError:
+    GOOGLE_GENAI_AVAILABLE = False
+
 
 class SimplifiedNLPPipeline:
     """An enhanced NLP pipeline for ChatGPT conversation analysis with embedding support."""
@@ -78,18 +84,55 @@ class SimplifiedNLPPipeline:
             except LookupError:
                 self.logger.warning("NLTK stopwords not found. Some features may be limited.")
         
-        # Initialize sentence transformer if available
+        # Initialize embedding model based on provider
         self.embedding_model = None
-        if SENTENCE_TRANSFORMERS_AVAILABLE:
-            try:
-                self.embedding_model = SentenceTransformer(embedding_model)
-                self.logger.info("Initialized embedding model: " + embedding_model)
-            except Exception as e:
-                self.logger.warning("Failed to load embedding model: " + str(e))
+        self.embedding_provider = None
+        self.embedding_model_name = embedding_model
+        
+        # Check if this is a Gemini model
+        if embedding_model.startswith('models/text-embedding') or embedding_model.startswith('text-embedding'):
+            self._init_gemini_embeddings(embedding_model)
+        else:
+            self._init_sentence_transformer_embeddings(embedding_model)
+    
+    def _init_gemini_embeddings(self, model_name: str):
+        """Initialize Google Gemini embedding model."""
+        if not GOOGLE_GENAI_AVAILABLE:
+            self.logger.warning("Google GenerativeAI package not available. Install with: pip install google-generativeai")
+            return
+        
+        try:
+            # Configure API key from environment variable
+            import os
+            api_key = os.getenv('GOOGLE_API_KEY')
+            if not api_key:
+                self.logger.error("GOOGLE_API_KEY environment variable not set")
+                return
+            
+            genai.configure(api_key=api_key)
+            self.embedding_model = genai
+            self.embedding_provider = 'gemini'
+            self.logger.info(f"Initialized Gemini embedding model: {model_name}")
+            
+        except Exception as e:
+            self.logger.warning(f"Failed to initialize Gemini embedding model: {e}")
+    
+    def _init_sentence_transformer_embeddings(self, model_name: str):
+        """Initialize sentence-transformers embedding model."""
+        if not SENTENCE_TRANSFORMERS_AVAILABLE:
+            self.logger.warning("sentence-transformers package not available")
+            return
+        
+        try:
+            self.embedding_model = SentenceTransformer(model_name)
+            self.embedding_provider = 'sentence_transformers'
+            self.logger.info(f"Initialized sentence-transformers model: {model_name}")
+        except Exception as e:
+            self.logger.warning(f"Failed to load sentence-transformers model: {e}")
     
     def generate_embedding(self, text: str) -> Optional[List[float]]:
         """
-        Generate embedding vector for text using sentence-transformers.
+        Generate embedding vector for text using configured embedding provider.
         
         Args:
             text: Text to generate embedding for
@@ -101,10 +144,26 @@ class SimplifiedNLPPipeline:
             return None
             
         try:
-            embedding = self.embedding_model.encode(text)
-            return embedding.tolist()
+            if self.embedding_provider == 'gemini':
+                # Use Gemini API for embeddings
+                result = self.embedding_model.embed_content(
+                    model=self.embedding_model_name,
+                    content=text,
+                    task_type="retrieval_document"
+                )
+                return result['embedding']
+            
+            elif self.embedding_provider == 'sentence_transformers':
+                # Use sentence-transformers
+                embedding = self.embedding_model.encode(text)
+                return embedding.tolist()
+            
+            else:
+                self.logger.warning(f"Unknown embedding provider: {self.embedding_provider}")
+                return None
+                
         except Exception as e:
-            self.logger.warning("Error generating embedding: " + str(e))
+            self.logger.warning(f"Error generating embedding with {self.embedding_provider}: {e}")
             return None
     
     def analyze_conversation(self, conversation: Dict[str, Any]) -> Dict[str, Any]:
